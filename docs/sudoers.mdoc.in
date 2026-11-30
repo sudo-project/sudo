@@ -2442,11 +2442,16 @@ For example, given:
 .Nm sudo
 will suspend processing of the current file and read each file in
 .Pa /etc/sudoers.d ,
-skipping file names that end in
-.Ql ~
-or contain a
+skipping file names that begin with
 .Ql .\&
-character to avoid causing problems with package manager or editor
+or end in
+.Ql ~ ,
+.Ql .bak ,
+.Ql .orig ,
+.Ql .rej ,
+or
+.Ql .swp
+to avoid causing problems with package manager or editor
 temporary/backup files.
 .Pp
 Files are parsed in sorted lexical order.
