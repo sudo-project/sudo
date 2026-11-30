@@ -932,8 +932,28 @@ pl_compare(const void *v1, const void *v2)
 }
 
 /*
+ * Return true if name is a package manager or editor temporary/backup
+ * file that should be ignored in an includedir.
+ */
+static bool
+ignore_sudoers_file(const char *name, size_t namelen)
+{
+    static const char * const suffixes[] = { ".bak", ".orig", ".rej", ".swp" };
+    size_t i;
+
+    if (namelen == 0 || name[0] == '.' || name[namelen - 1] == '~')
+	return true;
+    for (i = 0; i < nitems(suffixes); i++) {
+	const size_t len = strlen(suffixes[i]);
+	if (namelen > len && strcmp(&name[namelen - len], suffixes[i]) == 0)
+	    return true;
+    }
+    return false;
+}
+
+/*
  * Open dirpath and fill in pathsp with an array of regular files
- * that do not end in '~' or contain a '.'.
+ * that are not package manager or editor temporary/backup files.
  * Returns the number of files or SIZE_MAX (-1) on error.
  * If zero files are found, NULL is stored in pathsp.
  */
@@ -967,18 +987,11 @@ read_dir_files(const char *dirpath, struct path_list ***pathsp, int verbose)
 	size_t len;
 	char *path;
 
-	/* Ignore files that end in '~' or have a '.' in them. */
-	if (namelen == 0 || name[namelen - 1] == '~' || strchr(name, '.') != NULL) {
+	if (ignore_sudoers_file(name, namelen)) {
 	    /* Warn about ignored files not starting with '.' if verbose. */
 	    if (namelen > 0 && name[0] != '.' && verbose > 1) {
-		if (name[namelen - 1] == '~' ||
-			(namelen > 4 && strcmp(&name[namelen - 4], ".bak") == 0)) {
-		    fprintf(stderr, U_("%s/%s: %s"), dirpath, name,
-			U_("ignoring editor backup file"));
-		} else {
-		    fprintf(stderr, U_("%s/%s: %s"), dirpath, name,
-			U_("ignoring file name containing '.'"));
-		}
+		fprintf(stderr, U_("%s/%s: %s"), dirpath, name,
+		    U_("ignoring editor backup file"));
 		fputc('\n', stderr);
 	    }
 	    continue;

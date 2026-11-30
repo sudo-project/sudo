@@ -2589,11 +2589,16 @@ For example, given:
 \fBsudo\fR
 will suspend processing of the current file and read each file in
 \fI/etc/sudoers.d\fR,
-skipping file names that end in
-\(oq~\(cq
-or contain a
+skipping file names that begin with
 \(oq.\&\(cq
-character to avoid causing problems with package manager or editor
+or end in
+\(oq~\(cq,
+\(oq.bak\(cq,
+\(oq.orig\(cq,
+\(oq.rej\(cq,
+or
+\(oq.swp\(cq
+to avoid causing problems with package manager or editor
 temporary/backup files.
 .PP
 Files are parsed in sorted lexical order.
