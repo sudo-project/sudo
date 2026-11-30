@@ -316,7 +316,7 @@ copy:
     }
 # ifdef RTLD_PRELOAD_ENABLE_VAR
     if (!dso_enabled) {
-	*nenvp++ = RTLD_PRELOAD_ENABLE_VAR "=";
+	*nep++ = RTLD_PRELOAD_ENABLE_VAR "=";
     }
 # endif
     if (!fd_present && intercept_fd != -1) {
