@@ -1,0 +1,1 @@
+stdin:1:28: value "5.1234567890abc" is invalid for option "timestamp_timeout"

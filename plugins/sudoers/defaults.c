@@ -992,6 +992,11 @@ store_timespec(const char *str, struct sudo_defs_types *def)
 		    debug_return_bool(false);	/* invalid number */
 		nsec += i * (*str++ - '0') * 60LL;
 	    }
+	    /* Digits past nanosecond precision are ignored. */
+	    while (isdigit((unsigned char)*str))
+		str++;
+	    if (*str != '\0')
+		debug_return_bool(false);	/* invalid number */
 	    while (nsec >= 1000000000) {
 		if (ts.tv_sec == TIME_T_MAX)
 		    debug_return_bool(false);	/* overflow */
