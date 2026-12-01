@@ -1160,6 +1160,9 @@ plugins/sudoers/regress/visudo/test10.sh
 plugins/sudoers/regress/visudo/test11.err.ok
 plugins/sudoers/regress/visudo/test11.out.ok
 plugins/sudoers/regress/visudo/test11.sh
+plugins/sudoers/regress/visudo/test12.err.ok
+plugins/sudoers/regress/visudo/test12.out.ok
+plugins/sudoers/regress/visudo/test12.sh
 plugins/sudoers/regress/visudo/test2.err.ok
 plugins/sudoers/regress/visudo/test2.out.ok
 plugins/sudoers/regress/visudo/test2.sh
