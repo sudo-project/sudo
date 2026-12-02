@@ -54,6 +54,10 @@
 # include <exec_intercept.h>
 # include <exec_ptrace.h>
 
+#ifndef SECCOMP_AUDIT_ARCH
+# error "Do not know how to find your architecture's registers"
+#endif
+
 /* We need to take care when ptracing 32-bit binaries on 64-bit kernels. */
 # ifdef __LP64__
 #  define COMPAT_FLAG 0x01

@@ -21,10 +21,7 @@
 #include <sys/types.h>
 
 #if defined(HAVE_DECL_SECCOMP_MODE_FILTER) && HAVE_DECL_SECCOMP_MODE_FILTER
-# include <sys/prctl.h>
-# include <asm/unistd.h>
-# include <linux/filter.h>
-# include <linux/seccomp.h>
+# include <exec_ptrace.h>
 #endif
 
 #include <errno.h>
@@ -217,19 +214,62 @@ INTERPOSE(wordexp)
 
 static void noexec_ctor(void) __attribute__((constructor));
 
+/*
+ * Reject execve(2) and execveat(2) using seccomp(2).
+ * This filter should be kept in sync with exec_ptrace.c
+ * (replace actual tracing with EACCESS syscall return).
+ */
 static void
 noexec_ctor(void)
 {
     struct sock_filter exec_filter[] = {
-	/* Load syscall number into the accumulator */
-	BPF_STMT(BPF_LD | BPF_ABS, offsetof(struct seccomp_data, nr)),
-	/* Jump to deny for execve/execveat */
-	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 2, 0),
-	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execveat, 1, 0),
-	/* Allow non-matching syscalls */
-	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW),
-	/* Deny execve/execveat syscall */
-	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA))
+#ifdef SECCOMP_AUDIT_ARCH
+	/* Load architecture value (AUDIT_ARCH_*) into the accumulator. */
+/*00*/	BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, arch)),
+# ifdef SECCOMP_AUDIT_ARCH_COMPAT2
+	/* Match on the compat2 architecture or jump to the compat check. */
+/*01*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SECCOMP_AUDIT_ARCH_COMPAT2, 0, 4),
+	/* Load syscall number into the accumulator. */
+/*02*/	BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
+	/* Jump to deny for compat2 execve(2)/execveat(2), else allow. */
+/*03*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, COMPAT2_execve, 1, 0),
+/*04*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, COMPAT2_execveat, 0, 14),
+	/* Deny compat2 execve(2)/execveat(2) syscalls. */
+/*05*/	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA)),
+# endif /* SECCOMP_AUDIT_ARCH_COMPAT2 */
+# ifdef SECCOMP_AUDIT_ARCH_COMPAT
+	/* Match on the compat architecture or jump to the native arch check. */
+/*06*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SECCOMP_AUDIT_ARCH_COMPAT, 0, 4),
+	/* Load syscall number into the accumulator. */
+/*07*/	BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
+	/* Jump to deny for compat execve(2)/execveat(2), else allow. */
+/*08*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, COMPAT_execve, 1, 0),
+/*09*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, COMPAT_execveat, 0, 9),
+	/* Deny compat execve(2)/execveat(2) syscalls. */
+/*10*/	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA)),
+# endif /* SECCOMP_AUDIT_ARCH_COMPAT */
+	/* Kill the process unless the (native) architecture matches. */
+/*11*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, SECCOMP_AUDIT_ARCH, 1, 0),
+/*12*/	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_KILL_PROCESS),
+#endif /* SECCOMP_AUDIT_ARCH */
+	/* Load syscall number into the accumulator. */
+/*13*/	BPF_STMT(BPF_LD | BPF_W | BPF_ABS, offsetof(struct seccomp_data, nr)),
+	/* Jump to deny for execve(2)/execveat(2). */
+# ifdef X32_execve
+/*14*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, X32_execve, 3, 0),
+/*15*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, X32_execveat, 2, 0),
+# else
+	/* No x32 support, check native system call numbers. */
+/*14*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 3, 0),
+/*15*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execveat, 2, 3),
+# endif /* X32_execve */
+	/* If no x32 support, these two instructions are never reached. */
+/*16*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execve, 1, 0),
+/*17*/	BPF_JUMP(BPF_JMP | BPF_JEQ | BPF_K, __NR_execveat, 0, 1),
+	/* Deny execve/execveat syscalls. */
+/*18*/	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ERRNO | (EACCES & SECCOMP_RET_DATA)),
+	/* Allow non-matching syscalls. */
+/*19*/	BPF_STMT(BPF_RET | BPF_K, SECCOMP_RET_ALLOW)
     };
     const struct sock_fprog exec_fprog = {
 	nitems(exec_filter),

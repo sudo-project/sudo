@@ -166,8 +166,6 @@
 #  else
 #   define SECCOMP_AUDIT_ARCH	AUDIT_ARCH_MIPS64N32
 #  endif
-#  else
-#   error "Unsupported MIPS ABI"
 # endif
 /*
  * If called via syscall(__NR_###), v0 holds __NR_O32_Linux and the real
@@ -287,8 +285,6 @@
 # define reg_arg3(x)		(x).gprs[4]	/* r4 */
 # define reg_arg4(x)		(x).gprs[5]	/* r5 */
 # define reg_arg5(x)		(x).gprs[6]	/* r6 */
-#else
-# error "Do not know how to find your architecture's registers"
 #endif
 
 /*
