@@ -17,6 +17,12 @@
 #ifndef SUDO_EXEC_PTRACE_H
 #define SUDO_EXEC_PTRACE_H
 
+#ifdef HAVE_STDBOOL_H
+# include <stdbool.h>
+#else
+# include <compat/stdbool.h>
+#endif /* HAVE_STDBOOL_H */
+
 #include <sys/prctl.h>
 #include <sys/ptrace.h>
 #include <sys/user.h>
