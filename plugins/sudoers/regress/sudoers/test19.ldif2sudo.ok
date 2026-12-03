@@ -2,8 +2,9 @@
 user0 ALL = NOTBEFORE=20170214083000Z NOTAFTER=20170301083000Z /usr/bin/id,\
     /bin/ls
 
-# sudoRole user1
-user1 ALL = NOTBEFORE=20170214083000Z /usr/bin/id, /bin/ls
+# sudoRole user1, user1_1
+user1 ALL = NOTBEFORE=20170214083000Z /usr/bin/id, NOTAFTER=20170301083000Z\
+    /bin/ls
 
 # sudoRole user2
 user2 ALL = NOTBEFORE=20170214083018Z /usr/bin/id

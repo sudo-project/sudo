@@ -34,31 +34,6 @@
 static bool print_member_list_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree, struct member_list *members, bool negated, short alias_type, bool expand_aliases);
 
 /*
- * Print sudoOptions from a defaults_list.
- */
-static bool
-print_options_csv(FILE *fp, struct defaults_list *options, bool need_comma)
-{
-    struct defaults *opt;
-    debug_decl(print_options_csv, SUDOERS_DEBUG_UTIL);
-
-    TAILQ_FOREACH(opt, options, entries) {
-	if (opt->val != NULL) {
-	    /* There is no need to double quote values here. */
-	    fprintf(fp, "%s%s%s%s", need_comma ? "," : "", opt->var,
-		opt->op == '+' ? "+=" : opt->op == '-' ? "-=" : "=", opt->val);
-	} else {
-	    /* Boolean flag. */
-	    fprintf(fp, "%s%s%s", need_comma ? "," : "",
-		opt->op == false ? "!" : "", opt->var);
-	}
-	need_comma = true;
-    }
-
-    debug_return_bool(!ferror(fp));
-}
-
-/*
  * Map a Defaults type to string.
  */
 static const char *
@@ -104,49 +79,62 @@ defaults_to_alias_type(int defaults_type)
  * Print a string, performing quoting as needed.
  * If a field includes a comma it must be double-quoted.
  * Double quotes are replaced by a pair of double-quotes.
- * XXX - rewrite this
  */
 static bool
 print_csv_string(FILE *fp, const char *str, bool quoted)
 {
-    const char *src = str;
-    char *dst, *newstr;
-    size_t len, newsize;
-    bool quote_it = false;
-    bool ret = true;
+    bool quote_it = !quoted && strpbrk(str, "\",\r\n") != NULL;
     debug_decl(print_csv_string, SUDOERS_DEBUG_UTIL);
 
-    len = strcspn(str, quoted ? "\"" : "\",");
-    if (str[len] == '\0') {
-	/* nothing to escape */
-	debug_return_bool(fputs(str, fp) != EOF);
-    }
-
-    if (!quoted && strchr(str + len, ',') != NULL)
-	quote_it = true;
-
-    /* String includes characters we need to escape. */
-    newsize = len + 2 + (strlen(len + str) * 2) + 1;
-    if ((newstr = malloc(newsize)) == NULL)
-	debug_return_bool(false);
-    dst = newstr;
-
     if (quote_it)
-	*dst++ = '"';
-    while (*src != '\0') {
-	if (*src == '"')
-	    *dst++ = '"';
-	*dst++ = *src++;
+	putc('"', fp);
+    for (; *str != '\0'; str++) {
+	if (*str == '"')
+	    putc('"', fp);
+	putc(*str, fp);
     }
     if (quote_it)
-	*dst++ = '"';
-    *dst = '\0';
+	putc('"', fp);
+    debug_return_bool(!ferror(fp));
+}
 
-    if (fputs(newstr, fp) == EOF)
-	ret = false;
-    free(newstr);
+/* Append a name=value pair to the quoted options field. */
+static void
+print_cmnd_option(FILE *fp, const char *name, const char *val, bool *need_comma)
+{
+    if (*need_comma)
+	putc(',', fp);
+    fputs(name, fp);
+    putc('=', fp);
+    print_csv_string(fp, val, true);
+    *need_comma = true;
+}
 
-    debug_return_bool(ret);
+/*
+ * Print sudoOptions from a defaults_list.
+ */
+static bool
+print_options_csv(FILE *fp, struct defaults_list *options, bool need_comma)
+{
+    struct defaults *opt;
+    debug_decl(print_options_csv, SUDOERS_DEBUG_UTIL);
+
+    TAILQ_FOREACH(opt, options, entries) {
+	if (need_comma)
+	    putc(',', fp);
+	if (opt->val == NULL && !opt->op)
+	    putc('!', fp);
+	if (!print_csv_string(fp, opt->var, true))
+	    debug_return_bool(false);
+	if (opt->val != NULL) {
+	    fputs(opt->op == '+' ? "+=" : opt->op == '-' ? "-=" : "=", fp);
+	    if (!print_csv_string(fp, opt->val, true))
+		debug_return_bool(false);
+	}
+	need_comma = true;
+    }
+
+    debug_return_bool(!ferror(fp));
 }
 
 /*
@@ -559,40 +547,20 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     if (!TAILQ_EMPTY(options))
 	need_comma = true;
 
-    /* Print runchroot and runcwd. */
-    if (cs->runchroot != NULL) {
-	fprintf(fp, "%srunchroot=%s", need_comma ? "," : "", cs->runchroot);
-	need_comma = true;
-    }
-    if (cs->runcwd != NULL) {
-	fprintf(fp, "%sruncwd=%s", need_comma ? "," : "", cs->runcwd);
-	need_comma = true;
-    }
-
-    /* Print SELinux role/type */
+    if (cs->runchroot != NULL)
+	print_cmnd_option(fp, "runchroot", cs->runchroot, &need_comma);
+    if (cs->runcwd != NULL)
+	print_cmnd_option(fp, "runcwd", cs->runcwd, &need_comma);
     if (cs->role != NULL && cs->type != NULL) {
-	fprintf(fp, "%srole=%s,type=%s", need_comma ? "," : "",
-	    cs->role, cs->type);
-	need_comma = true;
+	print_cmnd_option(fp, "role", cs->role, &need_comma);
+	print_cmnd_option(fp, "type", cs->type, &need_comma);
     }
-
-    if (cs->apparmor_profile != NULL) {
-	fprintf(fp, "%sapparmor_profile=%s,", need_comma ? "," : "",
-	    cs->apparmor_profile);
-	need_comma = true;
-    }
-
-    /* Print Solaris privs/limitprivs */
-    if (cs->privs != NULL || cs->limitprivs != NULL) {
-	if (cs->privs != NULL) {
-	    fprintf(fp, "%sprivs=%s", need_comma ? "," : "", cs->privs);
-	    need_comma = true;
-	}
-	if (cs->limitprivs != NULL) {
-	    fprintf(fp, "%slimitprivs=%s", need_comma ? "," : "", cs->limitprivs);
-	    need_comma = true;
-	}
-    }
+    if (cs->apparmor_profile != NULL)
+	print_cmnd_option(fp, "apparmor_profile", cs->apparmor_profile, &need_comma);
+    if (cs->privs != NULL)
+	print_cmnd_option(fp, "privs", cs->privs, &need_comma);
+    if (cs->limitprivs != NULL)
+	print_cmnd_option(fp, "limitprivs", cs->limitprivs, &need_comma);
 #ifdef __clang_analyzer__
     (void)&need_comma;
 #endif
@@ -604,15 +572,7 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
      * role/type, AppArmor profiles and Solaris priv settings.
      */
     for (;;) {
-	/* Does the next entry differ only in the command itself? */
-	/* XXX - move into a function that returns bool */
-	/* XXX - TAG_SET does not account for implied SETENV */
-	last_one = next == NULL ||
-	    RUNAS_CHANGED(cs, next) || TAGS_CHANGED(cs->tags, next->tags)
-	    || cs->privs != next->privs || cs->limitprivs != next->limitprivs
-	    || cs->role != next->role || cs->type != next->type
-	    || cs->apparmor_profile != next->apparmor_profile
-	    || cs->runchroot != next->runchroot || cs->runcwd != next->runcwd;
+	last_one = !cmndspec_continues(cs, next);
 
 	if (!quoted && !last_one) {
 	    quoted = true;

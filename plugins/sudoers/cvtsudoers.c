@@ -97,6 +97,21 @@ static bool alias_prune(struct sudoers_parse_tree *parse_tree, struct cvtsudoers
 sudo_noreturn static void help(void);
 sudo_noreturn static void usage(void);
 
+/* Does the next entry differ only in the command itself? */
+bool
+cmndspec_continues(const struct cmndspec *cs, const struct cmndspec *next)
+{
+    bool ret = next != NULL &&
+	!RUNAS_CHANGED(cs, next) && !TAGS_CHANGED(cs->tags, next->tags)
+	&& cs->timeout == next->timeout && cs->notbefore == next->notbefore
+	&& cs->notafter == next->notafter
+	&& cs->privs == next->privs && cs->limitprivs == next->limitprivs
+	&& cs->role == next->role && cs->type == next->type
+	&& cs->apparmor_profile == next->apparmor_profile
+	&& cs->runchroot == next->runchroot && cs->runcwd == next->runcwd;
+    return ret;
+}
+
 int
 main(int argc, char *argv[])
 {

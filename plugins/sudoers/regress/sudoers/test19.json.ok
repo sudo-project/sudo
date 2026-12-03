@@ -33,7 +33,15 @@
                         { "notbefore": "20170214083000Z" }
                     ],
                     "Commands": [
-                        { "command": "/usr/bin/id" },
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "notbefore": "20170214083000Z" },
+                        { "notafter": "20170301083000Z" }
+                    ],
+                    "Commands": [
                         { "command": "/bin/ls" }
                     ]
                 }
