@@ -799,6 +799,38 @@ enum cvtsudoers_conflict {
     CONFLICT_ERROR
 };
 
+/* Host bindings may be shared by several Defaults on the same line. */
+static bool
+unshare_host_binding(struct defaults *def)
+{
+    struct defaults_binding *binding;
+    struct member *m, *copy;
+    debug_decl(unshare_host_binding, SUDOERS_DEBUG_DEFAULTS);
+
+    if (def->binding->refcnt == 1)
+	debug_return_bool(true);
+    binding = malloc(sizeof(*binding));
+    if (binding == NULL) {
+	sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
+	debug_return_bool(false);
+    }
+    TAILQ_INIT(&binding->members);
+    TAILQ_FOREACH(m, &def->binding->members, entries) {
+	copy = new_member(m->name, m->type);
+	if (copy == NULL) {
+	    free_members(&binding->members);
+	    free(binding);
+	    debug_return_bool(false);
+	}
+	copy->negated = m->negated;
+	TAILQ_INSERT_TAIL(&binding->members, copy, entries);
+    }
+    def->binding->refcnt--;
+    binding->refcnt = 1;
+    def->binding = binding;
+    debug_return_bool(true);
+}
+
 /*
  * Check for duplicate and conflicting Defaults entries in later sudoers files.
  * Returns true if we find a conflict or duplicate, else false.
@@ -827,6 +859,8 @@ defaults_check_conflict(struct defaults *def,
 	    if (defaults_val_matches(def, d)) {
 		/* Duplicate Defaults entry (may need to merge binding). */
 		if (mergeable) {
+		    if (!unshare_host_binding(def) || !unshare_host_binding(d))
+			debug_return_int(CONFLICT_ERROR);
 		    if (d->type != def->type &&
 			    (d->type == DEFAULTS || def->type == DEFAULTS)) {
 			/*
@@ -894,6 +928,8 @@ merge_defaults(struct sudoers_parse_tree_list *parse_trees,
 	 */
 	TAILQ_FOREACH(def, &parse_tree->defaults, entries) {
 	    if (parse_tree->lhost != NULL && def->type == DEFAULTS) {
+		if (!unshare_host_binding(def))
+		    debug_return_bool(false);
 		m = new_member(parse_tree->lhost, WORD);
 		if (m == NULL)
 		    debug_return_bool(false);
@@ -948,7 +984,7 @@ merge_defaults(struct sudoers_parse_tree_list *parse_trees,
 		debug_return_bool(false);
 	    }
 	    m = TAILQ_FIRST(&def->binding->members);
-	    if (m->type == ALL && !m->negated) {
+	    if (m != NULL && m->type == ALL && !m->negated) {
 		if (TAILQ_NEXT(m, entries) == NULL) {
 		    /* Convert Defaults@ALL -> Defaults */
 		    def->type = DEFAULTS;

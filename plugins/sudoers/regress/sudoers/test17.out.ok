@@ -2,7 +2,7 @@ Parses OK
 
 Defaults command_timeout=2d8h10m59s
 
-user0 ALL = TIMEOUT=619830 /usr/bin/id, /usr/bin/who, /bin/ls
+user0 ALL = TIMEOUT=619830 /usr/bin/id, /usr/bin/who, TIMEOUT=0 /bin/ls
 user1 ALL = TIMEOUT=619830 /usr/bin/id
 user2 ALL = TIMEOUT=15030 /usr/bin/id
 user3 ALL = TIMEOUT=630 /usr/bin/id

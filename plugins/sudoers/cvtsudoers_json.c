@@ -660,19 +660,6 @@ print_aliases_json(struct json_container *jsonc,
     debug_return_bool(true);
 }
 
-/* Does the next entry differ only in the command itself? */
-static bool
-cmndspec_continues(struct cmndspec *cs, struct cmndspec *next)
-{
-    bool ret = next != NULL &&
-	!RUNAS_CHANGED(cs, next) && !TAGS_CHANGED(cs->tags, next->tags)
-	&& cs->privs == next->privs && cs->limitprivs == next->limitprivs
-	&& cs->role == next->role && cs->type == next->type
-	&& cs->apparmor_profile == next->apparmor_profile
-	&& cs->runchroot == next->runchroot && cs->runcwd == next->runcwd;
-    return ret;
-}
-
 /*
  * Print a Cmnd_Spec in JSON format at the correct indent level.
  * A pointer to the next Cmnd_Spec is passed in to make it possible to

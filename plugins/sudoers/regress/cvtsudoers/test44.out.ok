@@ -1,5 +1,6 @@
 alias_type,alias_name,members
 User_Alias,ADMINS,alice
+Cmnd_Alias,SAMPLE,"/bin/echo a,b"
 
 rule,user,host,runusers,rungroups,options,command
 rule,ADMINS,ALL,root,,"!log_input",/bin/ls

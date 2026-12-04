@@ -14,8 +14,16 @@ sudoHost: ALL
 sudoOption: command_timeout=619830
 sudoCommand: /usr/bin/id
 sudoCommand: /usr/bin/who
-sudoCommand: /bin/ls
 sudoOrder: 1
+
+dn: cn=user0_1,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user0_1
+sudoUser: user0
+sudoHost: ALL
+sudoCommand: /bin/ls
+sudoOrder: 2
 
 dn: cn=user1,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -25,7 +33,7 @@ sudoUser: user1
 sudoHost: ALL
 sudoOption: command_timeout=619830
 sudoCommand: /usr/bin/id
-sudoOrder: 2
+sudoOrder: 3
 
 dn: cn=user2,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -35,7 +43,7 @@ sudoUser: user2
 sudoHost: ALL
 sudoOption: command_timeout=15030
 sudoCommand: /usr/bin/id
-sudoOrder: 3
+sudoOrder: 4
 
 dn: cn=user3,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -45,7 +53,7 @@ sudoUser: user3
 sudoHost: ALL
 sudoOption: command_timeout=630
 sudoCommand: /usr/bin/id
-sudoOrder: 4
+sudoOrder: 5
 
 dn: cn=user4,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -55,7 +63,7 @@ sudoUser: user4
 sudoHost: ALL
 sudoOption: command_timeout=1209600
 sudoCommand: /usr/bin/id
-sudoOrder: 5
+sudoOrder: 6
 
 dn: cn=user5,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -65,7 +73,7 @@ sudoUser: user5
 sudoHost: ALL
 sudoOption: command_timeout=300
 sudoCommand: /usr/bin/id
-sudoOrder: 6
+sudoOrder: 7
 
 dn: cn=user6,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -75,7 +83,7 @@ sudoUser: user6
 sudoHost: ALL
 sudoOption: command_timeout=30
 sudoCommand: /usr/bin/id
-sudoOrder: 7
+sudoOrder: 8
 
 dn: cn=user7,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -85,7 +93,7 @@ sudoUser: user7
 sudoHost: ALL
 sudoOption: command_timeout=45
 sudoCommand: /usr/bin/id
-sudoOrder: 8
+sudoOrder: 9
 
 dn: cn=user8,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -95,10 +103,55 @@ sudoUser: user8
 sudoHost: ALL
 sudoOption: command_timeout=619830
 sudoCommand: /usr/bin/id
+sudoOrder: 10
+
+dn: cn=user8_1,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user8_1
+sudoUser: user8
+sudoHost: ALL
+sudoOption: command_timeout=15030
 sudoCommand: /usr/bin/id
+sudoOrder: 11
+
+dn: cn=user8_2,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user8_2
+sudoUser: user8
+sudoHost: ALL
+sudoOption: command_timeout=630
 sudoCommand: /usr/bin/id
+sudoOrder: 12
+
+dn: cn=user8_3,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user8_3
+sudoUser: user8
+sudoHost: ALL
+sudoOption: command_timeout=1209600
 sudoCommand: /usr/bin/id
+sudoOrder: 13
+
+dn: cn=user8_4,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user8_4
+sudoUser: user8
+sudoHost: ALL
+sudoOption: command_timeout=300
 sudoCommand: /usr/bin/id
+sudoOrder: 14
+
+dn: cn=user8_5,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user8_5
+sudoUser: user8
+sudoHost: ALL
+sudoOption: command_timeout=30
 sudoCommand: /usr/bin/id
-sudoOrder: 9
+sudoOrder: 15
 

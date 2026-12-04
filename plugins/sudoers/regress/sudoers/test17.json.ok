@@ -21,7 +21,11 @@
                     ],
                     "Commands": [
                         { "command": "/usr/bin/id" },
-                        { "command": "/usr/bin/who" },
+                        { "command": "/usr/bin/who" }
+                    ]
+                },
+                {
+                    "Commands": [
                         { "command": "/bin/ls" }
                     ]
                 }
@@ -166,11 +170,46 @@
                         { "command_timeout": 619830 }
                     ],
                     "Commands": [
-                        { "command": "/usr/bin/id" },
-                        { "command": "/usr/bin/id" },
-                        { "command": "/usr/bin/id" },
-                        { "command": "/usr/bin/id" },
-                        { "command": "/usr/bin/id" },
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "command_timeout": 15030 }
+                    ],
+                    "Commands": [
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "command_timeout": 630 }
+                    ],
+                    "Commands": [
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "command_timeout": 1209600 }
+                    ],
+                    "Commands": [
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "command_timeout": 300 }
+                    ],
+                    "Commands": [
+                        { "command": "/usr/bin/id" }
+                    ]
+                },
+                {
+                    "Options": [
+                        { "command_timeout": 30 }
+                    ],
+                    "Commands": [
                         { "command": "/usr/bin/id" }
                     ]
                 }

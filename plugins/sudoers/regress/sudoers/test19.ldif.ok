@@ -18,8 +18,18 @@ sudoUser: user1
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoCommand: /bin/ls
 sudoOrder: 2
+
+dn: cn=user1_1,ou=SUDOers,dc=sudo,dc=ws
+objectClass: top
+objectClass: sudoRole
+cn: user1_1
+sudoUser: user1
+sudoHost: ALL
+sudoNotBefore: 20170214083000Z
+sudoNotAfter: 20170301083000Z
+sudoCommand: /bin/ls
+sudoOrder: 3
 
 dn: cn=user2,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -29,7 +39,7 @@ sudoUser: user2
 sudoHost: ALL
 sudoNotBefore: 20170214083018Z
 sudoCommand: /usr/bin/id
-sudoOrder: 3
+sudoOrder: 4
 
 dn: cn=user3,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -39,7 +49,7 @@ sudoUser: user3
 sudoHost: ALL
 sudoNotBefore: 20170214080000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 4
+sudoOrder: 5
 
 dn: cn=user4,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -49,7 +59,7 @@ sudoUser: user4
 sudoHost: ALL
 sudoNotBefore: 20170214082400Z
 sudoCommand: /usr/bin/id
-sudoOrder: 5
+sudoOrder: 6
 
 dn: cn=user5,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -59,7 +69,7 @@ sudoUser: user5
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 6
+sudoOrder: 7
 
 dn: cn=user6,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -69,7 +79,7 @@ sudoUser: user6
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 7
+sudoOrder: 8
 
 dn: cn=user7,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -79,7 +89,7 @@ sudoUser: user7
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 8
+sudoOrder: 9
 
 dn: cn=user8,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -89,7 +99,7 @@ sudoUser: user8
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 9
+sudoOrder: 10
 
 dn: cn=user9,ou=SUDOers,dc=sudo,dc=ws
 objectClass: top
@@ -99,5 +109,5 @@ sudoUser: user9
 sudoHost: ALL
 sudoNotBefore: 20170214083000Z
 sudoCommand: /usr/bin/id
-sudoOrder: 10
+sudoOrder: 11
 
