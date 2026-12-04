@@ -1,7 +1,7 @@
 Defaults command_timeout=2d8h10m59s
 
 # sudoRole user0, user0_1
-user0 ALL = TIMEOUT=619830 /usr/bin/id, /usr/bin/who, /bin/ls
+user0 ALL = TIMEOUT=619830 /usr/bin/id, /usr/bin/who, TIMEOUT=0 /bin/ls
 
 # sudoRole user1
 user1 ALL = TIMEOUT=619830 /usr/bin/id

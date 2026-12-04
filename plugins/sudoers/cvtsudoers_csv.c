@@ -31,7 +31,7 @@
 #include <cvtsudoers.h>
 #include <gram.h>
 
-static bool print_member_list_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree, struct member_list *members, bool negated, short alias_type, bool expand_aliases);
+static bool print_member_list_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree, struct member_list *members, bool negated, bool quoted, short alias_type, bool expand_aliases);
 
 /*
  * Map a Defaults type to string.
@@ -222,7 +222,7 @@ print_member_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     case ALIAS:
 	if (expand_aliases) {
 	    if ((a = alias_get(parse_tree, name, alias_type)) != NULL) {
-		if (!print_member_list_csv(fp, parse_tree, &a->members, negated,
+		if (!print_member_list_csv(fp, parse_tree, &a->members, negated, quoted,
 			alias_type, expand_aliases)) {
 		    alias_put(a);
 		    debug_return_bool(false);
@@ -255,27 +255,29 @@ print_member_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
  */
 static bool
 print_member_list_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
-    struct member_list *members, bool negated, short alias_type,
+    struct member_list *members, bool negated, bool quoted, short alias_type,
     bool expand_aliases)
 {
     struct member *m, *next;
+    bool quote_list;
     debug_decl(print_member_list_csv, SUDOERS_DEBUG_UTIL);
 
     if (TAILQ_EMPTY(members))
         debug_return_bool(true);
 
-    if (TAILQ_FIRST(members) != TAILQ_LAST(members, member_list))
+    quote_list = !quoted && TAILQ_FIRST(members) != TAILQ_LAST(members, member_list);
+    if (quote_list)
 	putc('"', fp);
     TAILQ_FOREACH_SAFE(m, members, entries, next) {
         if (!print_member_csv(fp, parse_tree, m->name, m->type,
-		negated ? !m->negated : m->negated, true, alias_type,
+		negated ? !m->negated : m->negated, quoted || quote_list, alias_type,
 		expand_aliases)) {
 	    debug_return_bool(false);
 	}
 	if (next != NULL)
 	    putc(',', fp);
     }
-    if (TAILQ_FIRST(members) != TAILQ_LAST(members, member_list))
+    if (quote_list)
 	putc('"', fp);
 
     debug_return_bool(!ferror(fp));
@@ -295,7 +297,7 @@ print_defaults_binding_csv(FILE *fp,
     if (type != DEFAULTS) {
 	/* Print each member object in binding. */
 	alias_type = defaults_to_alias_type(type);
-	if (!print_member_list_csv(fp, parse_tree, &binding->members, false,
+	if (!print_member_list_csv(fp, parse_tree, &binding->members, false, false,
 		alias_type, expand_aliases)) {
 	    debug_return_bool(false);
 	}
@@ -392,8 +394,8 @@ print_alias_csv(struct sudoers_parse_tree *parse_tree, struct alias *a, void *v)
     }
 
     fprintf(fp, "%s,%s,", title, a->name);
-    if (!print_member_list_csv(fp, parse_tree, &a->members, false, a->type,
-	    false)) {
+    if (!print_member_list_csv(fp, parse_tree, &a->members, false, false,
+	    a->type, false)) {
 	debug_return_int(-1);
     }
     putc('\n', fp);
@@ -442,7 +444,7 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     debug_decl(print_cmndspec_csv, SUDOERS_DEBUG_UTIL);
 
     if (cs->runasuserlist != NULL) {
-	if (!print_member_list_csv(fp, parse_tree, cs->runasuserlist, false,
+	if (!print_member_list_csv(fp, parse_tree, cs->runasuserlist, false, false,
 		RUNASALIAS, expand_aliases)) {
 	    debug_return_bool(false);
 	}
@@ -450,7 +452,7 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     putc(',', fp);
 
     if (cs->runasgrouplist != NULL) {
-	if (!print_member_list_csv(fp, parse_tree, cs->runasgrouplist, false,
+	if (!print_member_list_csv(fp, parse_tree, cs->runasgrouplist, false, false,
 		RUNASALIAS, expand_aliases)) {
 	    debug_return_bool(false);
 	}
@@ -614,13 +616,13 @@ print_userspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     TAILQ_FOREACH(priv, &us->privileges, entries) {
 	TAILQ_FOREACH_SAFE(cs, &priv->cmndlist, entries, next) {
 	    fputs("rule,", fp);
-	    if (!print_member_list_csv(fp, parse_tree, &us->users, false,
+	    if (!print_member_list_csv(fp, parse_tree, &us->users, false, false,
 		    USERALIAS, expand_aliases)) {
 		debug_return_bool(false);
 	    }
 	    putc(',', fp);
 
-	    if (!print_member_list_csv(fp, parse_tree, &priv->hostlist, false,
+	    if (!print_member_list_csv(fp, parse_tree, &priv->hostlist, false, false,
 		    HOSTALIAS, expand_aliases)) {
 		debug_return_bool(false);
 	    }
