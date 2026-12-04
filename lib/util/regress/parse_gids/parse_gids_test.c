@@ -44,12 +44,14 @@ struct parse_gids_test {
 static const GETGROUPS_T test1_out[] = { 0, 1, 2, 3, 4 };
 static const GETGROUPS_T test2_out[] = { 1, 2, 3, 4 };
 static const GETGROUPS_T test3_out[] = { 0, 1, (gid_t)-2, 3, 4 };
+static const GETGROUPS_T test4_out[] = { 0 };
 
 /* XXX - test syntax errors too */
 static struct parse_gids_test test_data[] = {
     { "1,2,3,4", &test_data[0].basegid, 0, 5, test1_out },
     { "1,2,3,4", NULL, 0, 4, test2_out },
     { "1,-2,3,4", &test_data[2].basegid, 0, 5, test3_out },
+    { "", &test_data[3].basegid, 0, 1, test4_out },
     { NULL, NULL, 0, 0, NULL }
 };
 
