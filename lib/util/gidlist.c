@@ -65,17 +65,19 @@ sudo_parse_gids_v1(const char *gidstr, const gid_t *basegid, GETGROUPS_T **gidsp
 	if (basegid != NULL)
 	    gids[ngids++] = *basegid;
 	cp = gidstr;
-	do {
-	    gids[ngids] = (GETGROUPS_T) sudo_strtoidx(cp, ",", &ep, &errstr);
-	    if (errstr != NULL) {
-		sudo_warnx(U_("%s: %s"), cp, U_(errstr));
-		free(gids);
-		debug_return_int(-1);
-	    }
-	    if (basegid == NULL || gids[ngids] != *basegid)
-		ngids++;
-	    cp = ep + 1;
-	} while (*ep != '\0');
+	if (*cp != '\0') {
+	    do {
+		gids[ngids] = (GETGROUPS_T) sudo_strtoidx(cp, ",", &ep, &errstr);
+		if (errstr != NULL) {
+		    sudo_warnx(U_("%s: %s"), cp, U_(errstr));
+		    free(gids);
+		    debug_return_int(-1);
+		}
+		if (basegid == NULL || gids[ngids] != *basegid)
+		    ngids++;
+		cp = ep + 1;
+	    } while (*ep != '\0');
+	}
 	*gidsp = gids;
     }
     debug_return_int(ngids);
