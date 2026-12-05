@@ -648,8 +648,6 @@ store_alert_local(const AlertMessage *msg, const uint8_t *buf, size_t len,
 	    closure->errstr = _("error parsing AlertMessage");
 	    goto done;
 	}
-	if (closure->evlog == NULL)
-	    closure->evlog = evlog;
     }
     alert_time.tv_sec = (time_t)msg->alert_time->tv_sec;
     alert_time.tv_nsec = (long)msg->alert_time->tv_nsec;
@@ -662,8 +660,7 @@ store_alert_local(const AlertMessage *msg, const uint8_t *buf, size_t len,
     ret = true;
 
 done:
-    if (closure->evlog != evlog)
-	eventlog_free(evlog);
+    eventlog_free(evlog);
 
     debug_return_bool(ret);
 }
