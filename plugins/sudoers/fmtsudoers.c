@@ -247,6 +247,9 @@ sudoers_format_cmndspec(struct sudo_lbuf *lbuf,
 	char numbuf[STRLEN_MAX_SIGNED(int) + 1];
 	(void)snprintf(numbuf, sizeof(numbuf), "%d", cs->timeout);
 	sudo_lbuf_append(lbuf, "TIMEOUT=%s ", numbuf);
+    } else if (cs->timeout <= 0 && prev_cs != NULL && prev_cs->timeout > 0) {
+	/* Prevent the previous command's timeout from being inherited. */
+	sudo_lbuf_append(lbuf, "TIMEOUT=0 ");
     }
     if (cs->notbefore != UNSPEC && FIELD_CHANGED(prev_cs, cs, notbefore)) {
 	char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";

@@ -524,14 +524,7 @@ print_cmndspec_ldif(FILE *fp, const struct sudoers_parse_tree *parse_tree,
      * role/type and Solaris priv settings.
      */
     for (;;) {
-	/* Does the next entry differ only in the command itself? */
-	/* XXX - move into a function that returns bool */
-	/* XXX - TAG_SET does not account for implied SETENV */
-	last_one = next == NULL ||
-	    RUNAS_CHANGED(cs, next) || TAGS_CHANGED(cs->tags, next->tags)
-	    || cs->privs != next->privs || cs->limitprivs != next->limitprivs
-	    || cs->role != next->role || cs->type != next->type
-	    || cs->runchroot != next->runchroot || cs->runcwd != next->runcwd;
+	last_one = !cmndspec_continues(cs, next);
 
 	if (!print_member_ldif(fp, parse_tree, cs->cmnd->name, cs->cmnd->type,
 		cs->cmnd->negated, CMNDALIAS, "sudoCommand")) {

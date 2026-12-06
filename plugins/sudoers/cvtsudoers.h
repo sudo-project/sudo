@@ -86,6 +86,7 @@ struct cvtsudoers_filter {
 };
 
 /* cvtsudoers.c */
+bool cmndspec_continues(const struct cmndspec *cs, const struct cmndspec *next);
 extern struct cvtsudoers_filter *filters;
 void log_warnx(const char * restrict fmt, ...) sudo_printflike(1, 2);
 

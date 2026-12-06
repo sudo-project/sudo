@@ -8,6 +8,7 @@
 
 $CVTSUDOERS -c "" -f csv <<EOF
 User_Alias ADMINS = alice
+Cmnd_Alias SAMPLE = /bin/echo a\,b
 ADMINS ALL = (root) NOLOG_INPUT: /bin/ls
 bob ALL = (root) NOLOG_OUTPUT: /bin/cat
 carol ALL = (root) LOG_INPUT: /bin/date
