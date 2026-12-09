@@ -2098,8 +2098,10 @@ ptrace_intercept_execve(pid_t pid, struct intercept_closure *closure)
 
 		nwritten = ptrace_write_vec(pid, &regs, closure->run_argv,
 		    sp, strtab);
-		if (nwritten == -1)
+		if (nwritten == -1) {
+		    ptrace_fail_syscall(pid, &regs, EFAULT);
 		    goto fail;
+		}
 		strtab += (unsigned long)nwritten;
 	    }
 	    if (path_mismatch) {
@@ -2112,14 +2114,17 @@ ptrace_intercept_execve(pid_t pid, struct intercept_closure *closure)
 
 		/* Write pathname to the string table. */
 		nwritten = ptrace_write_string(pid, strtab, closure->command);
-		if (nwritten == -1)
+		if (nwritten == -1) {
+		    ptrace_fail_syscall(pid, &regs, EFAULT);
 		    goto fail;
+		}
 	    }
 
 	    /* Update args in the tracee to the new values. */
 	    if (!ptrace_setregs(pid, &regs)) {
 		sudo_warn(U_("unable to set registers for process %d"),
 		    (int)pid);
+		ptrace_fail_syscall(pid, &regs, EFAULT);
 		goto fail;
 	    }
 
