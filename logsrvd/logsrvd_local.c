@@ -553,6 +553,7 @@ bool
 store_restart_local(const RestartMessage *msg, const uint8_t *buf, size_t len,
     struct connection_closure *closure)
 {
+    char *iolog_dir;
     struct timespec target;
     struct stat sb;
     int iofd;
@@ -561,47 +562,48 @@ store_restart_local(const RestartMessage *msg, const uint8_t *buf, size_t len,
     target.tv_sec = (time_t)msg->resume_point->tv_sec;
     target.tv_nsec = (long)msg->resume_point->tv_nsec;
 
-    /* We must allocate closure->evlog for iolog_path. */
-    closure->evlog = calloc(1, sizeof(*closure->evlog));
-    if (closure->evlog == NULL) {
-	sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
-	closure->errstr = _("unable to allocate memory");
-        goto bad;
-    }
-
     /* Parse log_id into a uuid and a path. */
-    closure->evlog->iolog_path = decode_log_id(msg->log_id, closure->uuid);
-    if (closure->evlog->iolog_path == NULL) {
+    iolog_dir = decode_log_id(msg->log_id, closure->uuid);
+    if (iolog_dir == NULL) {
 	sudo_warnx(U_("%s: %s"), __func__, U_("unable to parse log_id"));
 	closure->errstr = _("unable to parse log_id");
 	goto bad;
     }
 
     /* We use iolog_dir_fd in calls to openat(2) */
-    closure->iolog_dir_fd = iolog_openat(AT_FDCWD,
-	closure->evlog->iolog_path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW);
+    closure->iolog_dir_fd = iolog_openat(AT_FDCWD, iolog_dir,
+	O_RDONLY|O_DIRECTORY|O_NOFOLLOW);
     if (closure->iolog_dir_fd == -1) {
-	sudo_warn("%s", closure->evlog->iolog_path);
+	sudo_warn("%s", iolog_dir);
 	goto bad;
     }
 
     /* Verify the log ID uuid against the actual I/O log uuid file. */
     if (!verify_iolog_uuid(closure->iolog_dir_fd, closure->uuid)) {
-	sudo_warn("%s/uuid", closure->evlog->iolog_path);
+	sudo_warn("%s/uuid", iolog_dir);
 	goto bad;
     }
 
     /* If the timing file write bit is clear, log is already complete. */
     if (fstatat(closure->iolog_dir_fd, "timing", &sb, 0) == -1) {
-	sudo_warn("%s/timing", closure->evlog->iolog_path);
+	sudo_warn("%s/timing", iolog_dir);
 	goto bad;
     }
     if (!ISSET(sb.st_mode, S_IWUSR)) {
-	sudo_warn(U_("%s: %s"), closure->evlog->iolog_path,
+	sudo_warn(U_("%s: %s"), iolog_dir,
 	    U_("log is already complete, cannot be restarted"));
 	closure->errstr = _("log is already complete, cannot be restarted");
 	goto bad;
     }
+
+    /* Build evlog from info log file. */
+    closure->evlog = iolog_parse_loginfo(closure->iolog_dir_fd, iolog_dir);
+    if (closure->evlog == NULL) {
+	/* warning already logged by iolog_parse_loginfo() */
+	goto bad;
+    }
+    closure->evlog->iolog_path = iolog_dir;
+    iolog_dir = NULL;
 
     /* Open existing I/O log files. */
     if (!iolog_open_all(closure->iolog_dir_fd, closure->evlog->iolog_path,
@@ -628,6 +630,7 @@ store_restart_local(const RestartMessage *msg, const uint8_t *buf, size_t len,
     /* Ready to log I/O buffers. */
     debug_return_bool(true);
 bad:
+    free(iolog_dir);
     if (closure->errstr == NULL)
 	closure->errstr = _("unable to restart log");
     debug_return_bool(false);
