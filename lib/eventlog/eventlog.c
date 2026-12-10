@@ -248,7 +248,7 @@ new_logline(int event_type, int flags, struct eventlog_args *args,
     }
 
     if (!sudo_lbuf_error(lbuf))
-	debug_return_bool(true);
+	debug_return_bool(lbuf->buf ? true : false);
 oom:
     sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
     debug_return_bool(false);
