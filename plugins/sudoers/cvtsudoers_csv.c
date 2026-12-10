@@ -271,23 +271,27 @@ print_member_list_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     bool expand_aliases)
 {
     struct member *m, *next;
+    bool quoted;
     debug_decl(print_member_list_csv, SUDOERS_DEBUG_UTIL);
 
     if (TAILQ_EMPTY(members))
         debug_return_bool(true);
 
-    if (TAILQ_FIRST(members) != TAILQ_LAST(members, member_list))
+    /* Only a list of more than one member is double-quoted as a whole. */
+    quoted = TAILQ_FIRST(members) != TAILQ_LAST(members, member_list);
+
+    if (quoted)
 	putc('"', fp);
     TAILQ_FOREACH_SAFE(m, members, entries, next) {
         if (!print_member_csv(fp, parse_tree, m->name, m->type,
-		negated ? !m->negated : m->negated, true, alias_type,
+		negated ? !m->negated : m->negated, quoted, alias_type,
 		expand_aliases)) {
 	    debug_return_bool(false);
 	}
 	if (next != NULL)
 	    putc(',', fp);
     }
-    if (TAILQ_FIRST(members) != TAILQ_LAST(members, member_list))
+    if (quoted)
 	putc('"', fp);
 
     debug_return_bool(!ferror(fp));
