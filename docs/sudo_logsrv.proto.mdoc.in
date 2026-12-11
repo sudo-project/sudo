@@ -15,7 +15,7 @@
 .\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 .\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.Dd July 19, 2026
+.Dd December 10, 2026
 .Dt SUDO_LOGSRV.PROTO @mansectform@
 .Os Sudo @PACKAGE_VERSION@
 .Sh NAME
@@ -309,7 +309,8 @@ message AlertMessage {
 An
 .Em AlertMessage
 is sent by the client to indicate a problem detected by the security
-policy while the command is running that should be stored in the event log.
+policy that should be stored in the event log.
+It may be received at any time, even before a command is accepted.
 It contains the following members:
 .Bl -tag -width Ds
 .It alert_time
