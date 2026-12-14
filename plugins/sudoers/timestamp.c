@@ -1126,8 +1126,14 @@ timestamp_remove(const struct sudoers_context *ctx, bool unlink_it)
 	    if (!ISSET(entry.flags, TS_DISABLED)) {
 		SET(entry.flags, TS_DISABLED);
 		if (lseek(fd, 0 - (off_t)sizeof(entry), SEEK_CUR) != -1) {
-		    if (ts_write(ctx, fd, fname, &entry, -1) == -1)
+		    if (ts_write(ctx, fd, fname, &entry, -1) == -1) {
+			/*
+			 * The record is still enabled on disk, so searching
+			 * again would find it again; give up instead.
+			 */
 			ret = false;
+			goto done;
+		    }
 		}
 	    }
 	}
