@@ -314,6 +314,8 @@ update_command_info(char * const *old_command_info, const char *cmnd,
 	}
 	n++;
     }
+    /* Terminate early, the error path frees up to the first NULL. */
+    command_info[n] = NULL;
 
     /* Append new command. */
     if (cmnd == NULL) {
