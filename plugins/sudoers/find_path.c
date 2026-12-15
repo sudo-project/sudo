@@ -45,11 +45,12 @@ cmnd_allowed(char *cmnd, size_t cmnd_size, const char *runchroot,
     char * const *al;
     debug_decl(cmnd_allowed, SUDOERS_DEBUG_UTIL);
 
-    /* First, collapse extra "/" and "./" components. */
-    rationalize_path(cmnd, false);
-
     if (!sudo_goodpath(cmnd, runchroot, cmnd_sbp))
 	debug_return_bool(false);
+
+    /* Collapse extra "/" and "./" after the stat check so that paths
+     * like "sudoedit/." or "/bin/ls/." are rejected by stat(). */
+    rationalize_path(cmnd, false);
 
     if (allowlist == NULL)
 	debug_return_bool(true);	/* nothing to check */
