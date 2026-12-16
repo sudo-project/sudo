@@ -608,14 +608,19 @@ static bool
 journal_reject(const RejectMessage *msg, const uint8_t *buf,
     size_t len, struct connection_closure *closure)
 {
+    const bool standalone = closure->journal_path == NULL;
     debug_decl(journal_reject, SUDO_DEBUG_UTIL);
 
     /* Store message in a journal for later relaying. */
-    if (closure->journal_path == NULL) {
+    if (standalone) {
 	if (!journal_create(closure))
 	    debug_return_bool(false);
     }
     if (!journal_write(buf, len, closure))
+	debug_return_bool(false);
+
+    /* A standalone event has no ExitMessage to finish the journal. */
+    if (standalone && !journal_finish(closure))
 	debug_return_bool(false);
 
     debug_return_bool(true);
@@ -646,14 +651,19 @@ static bool
 journal_alert(const AlertMessage *msg, const uint8_t *buf, size_t len,
     struct connection_closure *closure)
 {
+    const bool standalone = closure->journal_path == NULL;
     debug_decl(journal_alert, SUDO_DEBUG_UTIL);
 
     /* Store message in a journal for later relaying. */
-    if (closure->journal_path == NULL) {
+    if (standalone) {
 	if (!journal_create(closure))
 	    debug_return_bool(false);
     }
     if (!journal_write(buf, len, closure))
+	debug_return_bool(false);
+
+    /* A standalone event has no ExitMessage to finish the journal. */
+    if (standalone && !journal_finish(closure))
 	debug_return_bool(false);
 
     debug_return_bool(true);

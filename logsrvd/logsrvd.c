@@ -700,6 +700,7 @@ handle_alert(const AlertMessage *msg, const uint8_t *buf, size_t len,
 {
     const char *source = closure->journal_path ? closure->journal_path :
 	closure->ipaddr;
+    bool ret;
     debug_decl(handle_alert, SUDO_DEBUG_UTIL);
 
     /* Check that message is valid. */
@@ -711,7 +712,13 @@ handle_alert(const AlertMessage *msg, const uint8_t *buf, size_t len,
     sudo_debug_printf(SUDO_DEBUG_INFO, "%s: received AlertMessage from %s",
 	source, __func__);
 
-    debug_return_bool(closure->cms->alert(msg, buf, len, closure));
+    ret = closure->cms->alert(msg, buf, len, closure);
+    if (ret && closure->state == INITIAL) {
+	/* An alert outside of a session is not followed by anything else. */
+	closure->state = FINISHED;
+    }
+
+    debug_return_bool(ret);
 }
 
 /* Enable a commit event if not relaying and it is not already pending. */
