@@ -703,6 +703,13 @@ handle_alert(const AlertMessage *msg, const uint8_t *buf, size_t len,
     bool ret;
     debug_decl(handle_alert, SUDO_DEBUG_UTIL);
 
+    /* We can get an AlertMessage before or during a session. */
+    if (closure->state == FINISHED) {
+	sudo_warnx(U_("unexpected state %d for %s"), closure->state, source);
+	closure->errstr = _("state machine error");
+	debug_return_bool(false);
+    }
+
     /* Check that message is valid. */
     if (msg == NULL || msg->alert_time == NULL || msg->reason[0] == '\0') {
 	sudo_warnx(U_("%s: %s"), source, U_("invalid AlertMessage"));
