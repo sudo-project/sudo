@@ -190,6 +190,8 @@ intercept_connection_close(struct intercept_closure *closure)
     sudo_ev_del(NULL, &closure->ev);
     close(fd);
     intercept_closure_reset(closure);
+    if (closure == accept_closure)
+	accept_closure = NULL;
     free(closure);
 
     debug_return;
@@ -200,16 +202,20 @@ intercept_cleanup(struct exec_closure *ec)
 {
     debug_decl(intercept_cleanup, SUDO_DEBUG_EXEC);
 
-    if (accept_closure != NULL) {
-	/* DSO-based intercept. */
-	intercept_connection_close(accept_closure);
-	accept_closure = NULL;
-    } else if (ec->intercept != NULL) {
+    if (ISSET(ec->details->flags, CD_USE_PTRACE)) {
 	/* ptrace-based intercept. */
-	intercept_closure_reset(ec->intercept);
-	free(ec->intercept);
-	ec->intercept = NULL;
+	if (ec->intercept != NULL) {
+	    intercept_closure_reset(ec->intercept);
+	    free(ec->intercept);
+	}
+    } else {
+	/* DSO-based intercept. */
+	if (accept_closure != NULL) {
+	    intercept_connection_close(accept_closure);
+	    accept_closure = NULL;
+	}
     }
+    ec->intercept = NULL;
 
     debug_return;
 }
