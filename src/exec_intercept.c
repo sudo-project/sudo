@@ -270,7 +270,8 @@ bad:
 /*
  * Allocate a new command_info[] and update command and runcwd in it.
  * Fills in cmnd_out with a copy of the command if not NULL.
- * Returns the new command_info[] which the caller must free.
+ * On success, returns the new command_info[] which the caller must free.
+ * On failure, returns NULL and sets closure->errstr.
  */
 static char **
 update_command_info(char * const *old_command_info, const char *cmnd,
@@ -286,7 +287,7 @@ update_command_info(char * const *old_command_info, const char *cmnd,
 	continue;
     command_info = reallocarray(NULL, n + 3, sizeof(char *));
     if (command_info == NULL) {
-	goto bad;
+	goto oom;
     }
     for (oci = old_command_info, n = 0; *oci != NULL; oci++) {
 	const char *cp = *oci;
@@ -310,7 +311,7 @@ update_command_info(char * const *old_command_info, const char *cmnd,
 	}
 	command_info[n] = strdup(cp);
 	if (command_info[n] == NULL) {
-	    goto bad;
+	    goto oom;
 	}
 	n++;
     }
@@ -432,7 +433,7 @@ intercept_check_policy(const char *command, int argc, char **argv, int envc,
 	    command_info_copy = update_command_info(command_info, NULL,
 		runcwd, &closure->command, closure);
 	    if (command_info_copy == NULL)
-		goto oom;
+		goto bad;
 	    command_info = command_info_copy;
 	    closure->state = POLICY_ACCEPT;
 	    break;
@@ -459,7 +460,7 @@ intercept_check_policy(const char *command, int argc, char **argv, int envc,
 	command_info_copy = update_command_info(closure->details->info,
 	    command, runcwd, NULL, closure);
 	if (command_info_copy == NULL)
-	    goto oom;
+	    goto bad;
 	command_info = command_info_copy;
 	closure->state = POLICY_ACCEPT;
 	run_argv = argv;
