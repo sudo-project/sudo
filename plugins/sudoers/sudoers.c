@@ -156,11 +156,11 @@ sudoers_reinit_defaults(struct sudoers_context *ctx)
     sudoers_error_hook = NULL;
 
     TAILQ_FOREACH_SAFE(nss, snl, entries, nss_next) {
-	/* Missing/invalid defaults is not a fatal error. */
-	if (nss->getdefs(ctx, nss) != -1) {
-	    (void)update_defaults(ctx, nss->parse_tree, NULL,
-		SETDEF_GENERIC|SETDEF_HOST|SETDEF_USER|SETDEF_RUNAS, true);
-	}
+	if (nss->getdefs(ctx, nss) == -1)
+	    debug_return_bool(false);
+	/* Invalid defaults entries is not a fatal error. */
+	(void)update_defaults(ctx, nss->parse_tree, NULL,
+	    SETDEF_GENERIC|SETDEF_HOST|SETDEF_USER|SETDEF_RUNAS, true);
     }
 
     /* Restore error logging. */
@@ -233,7 +233,7 @@ sudoers_init(void *info, sudoers_logger_t logger, char * const envp[])
     sudoers_setlocale(SUDOERS_LOCALE_SUDOERS, &oldlocale);
     sudo_warn_set_locale_func(sudoers_warn_setlocale);
 
-    /* Update defaults set by front-end. */
+    /* It should not be possible for the initial defaults to fail to apply. */
     if (!update_defaults(&sudoers_ctx, NULL, &initial_defaults,
 	    SETDEF_GENERIC|SETDEF_HOST|SETDEF_USER|SETDEF_RUNAS, false)) {
 	goto cleanup;
@@ -247,14 +247,14 @@ sudoers_init(void *info, sudoers_logger_t logger, char * const envp[])
 	}
 	sources++;
 
-	/* Missing/invalid defaults is not a fatal error. */
 	if (nss->getdefs(&sudoers_ctx, nss) == -1) {
 	    log_warningx(&sudoers_ctx, SLOG_PARSE_ERROR|SLOG_NO_STDERR,
 		N_("unable to get defaults from %s"), nss->source);
-	} else {
-	    (void)update_defaults(&sudoers_ctx, nss->parse_tree, NULL,
-		SETDEF_GENERIC|SETDEF_HOST|SETDEF_USER|SETDEF_RUNAS, false);
+	    goto cleanup;
 	}
+	/* Invalid defaults entries is not a fatal error. */
+	(void)update_defaults(&sudoers_ctx, nss->parse_tree, NULL,
+	    SETDEF_GENERIC|SETDEF_HOST|SETDEF_USER|SETDEF_RUNAS, false);
     }
     if (sources == 0) {
 	/* Display an extra warning if there are multiple sudoers sources. */
@@ -1326,7 +1326,7 @@ set_cmnd(struct sudoers_context *ctx)
     ctx->user.cmnd_base = sudo_basename(ctx->user.cmnd);
 
     TAILQ_FOREACH(nss, snl, entries) {
-	/* Missing/invalid defaults is not a fatal error. */
+	/* Invalid defaults is not a fatal error. */
 	(void)update_defaults(ctx, nss->parse_tree, NULL, SETDEF_CMND, false);
     }
 
