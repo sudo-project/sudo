@@ -506,7 +506,8 @@ sudo_sss_result_get(const struct sudo_nss *nss, struct passwd *pw)
 	sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
 	FALLTHROUGH;
     default:
-	sudo_debug_printf(SUDO_DEBUG_ERROR, "handle->fn_send_recv: rc=%d", rc);
+	sudo_debug_printf(SUDO_DEBUG_ERROR,
+	    "handle->fn_send_recv: rc=%d, sss_error=%u", rc, sss_error);
 	debug_return_ptr(NULL);
     }
 
@@ -762,15 +763,18 @@ sudo_sss_getdefs(struct sudoers_context *ctx, const struct sudo_nss *nss)
 	break;
     case ENOMEM:
 	sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
-	debug_return_int(-1);
+	FALLTHROUGH;
     default:
-	/*
-	 * Unable to connect to the sudo SSSD connector.
-	 * SSSD may not be configured for sudo, treat as non-fatal.
-	 */
 	sudo_debug_printf(SUDO_DEBUG_ERROR,
 	    "handle->fn_send_recv_defaults: rc=%d, sss_error=%u", rc, sss_error);
-	debug_return_int(0);
+	if (rc == ENOENT || rc == ECONNREFUSED) {
+	    /*
+	     * Unable to connect to the sudo SSSD connector.
+	     * SSSD may not be configured for sudo, treat as non-fatal.
+	     */
+	    debug_return_int(0);
+	}
+	debug_return_int(-1);
     }
 
     switch (sss_error) {
