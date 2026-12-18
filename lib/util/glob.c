@@ -433,7 +433,8 @@ g_charclass(const Char ** restrict patternp, Char ** restrict bufnextp)
 	if (cc->name == NULL)
 		return -1;	/* invalid character class */
 	*bufnext++ = M_CLASS;
-	*bufnext++ = (Char)(cc - &cclasses[0]);
+	/* Emit index + 1 so class 0 (alnum) is not mistaken for EOS. */
+	*bufnext++ = (Char)(cc - &cclasses[0] + 1);
 	*bufnextp = bufnext;
 	*patternp += len + 3;
 
@@ -834,10 +835,11 @@ loop:
 			while (((c = *pat++) & M_MASK) != M_END) {
 				if ((c & M_MASK) == M_CLASS) {
 					Char idx = *pat & M_MASK;
-					if (idx < NCCLASSES &&
-					    cclasses[idx].isctype(k))
+					if (idx > 0 && idx <= NCCLASSES &&
+					    cclasses[idx - 1].isctype(k))
 						ok = 1;
 					++pat;
+					continue;
 				}
 				if ((*pat & M_MASK) == M_RNG) {
 					if (c <= k && k <= pat[1])
