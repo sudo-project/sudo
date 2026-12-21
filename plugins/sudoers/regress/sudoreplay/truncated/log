@@ -1,0 +1,3 @@
+1750000000:alice:root::/dev/pts/1:24:80
+/home/alice
+/bin/ls -l
