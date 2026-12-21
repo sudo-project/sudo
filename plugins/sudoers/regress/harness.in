@@ -160,6 +160,7 @@ sudoers)
     TESTSUDOERS=$builddir/testsudoers; export TESTSUDOERS
     VISUDO=$builddir/visudo; export VISUDO
     CVTSUDOERS=$builddir/cvtsudoers; export CVTSUDOERS
+    SUDOREPLAY=$builddir/sudoreplay; export SUDOREPLAY
     mkdir -p "regress/$group"
     if [ $# -eq 0 ]; then
 	tests=
