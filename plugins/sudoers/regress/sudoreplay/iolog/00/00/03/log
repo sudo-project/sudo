@@ -1,0 +1,3 @@
+1750000120:carol:www-data:adm:/dev/pts/3:24:80
+/tmp
+/bin/cat /etc/motd

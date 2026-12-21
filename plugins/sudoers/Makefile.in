@@ -639,7 +639,7 @@ check-fuzzer: $(FUZZ_PROGS)
 	    ./fuzz_policy $(FUZZ_VERBOSE) $(FUZZ_POLICY_CORPUS); \
 	fi
 
-check: $(TEST_PROGS) visudo testsudoers cvtsudoers check-fuzzer
+check: $(TEST_PROGS) visudo testsudoers cvtsudoers sudoreplay check-fuzzer
 	@if test X"$(cross_compiling)" != X"yes"; then \
 	    l=`locale -a 2>&1 | $(EGREP) -i '^C\.UTF-?8$$' | $(SED) 1q` || true; \
 	    test -n "$$l" || l="C"; \
@@ -674,6 +674,7 @@ check: $(TEST_PROGS) visudo testsudoers cvtsudoers check-fuzzer
 	    AWK=$(AWK) $(HARNESS) testsudoers || rval=`expr $$rval + $$?`; \
 	    AWK=$(AWK) $(HARNESS) visudo || rval=`expr $$rval + $$?`; \
 	    AWK=$(AWK) $(HARNESS) cvtsudoers || rval=`expr $$rval + $$?`; \
+	    AWK=$(AWK) $(HARNESS) sudoreplay || rval=`expr $$rval + $$?`; \
 	    exit $$rval; \
 	fi
 
