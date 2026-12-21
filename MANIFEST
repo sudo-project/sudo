@@ -1096,6 +1096,10 @@ plugins/sudoers/regress/sudoreplay/test4.out.ok
 plugins/sudoers/regress/sudoreplay/test4.sh
 plugins/sudoers/regress/sudoreplay/test5.out.ok
 plugins/sudoers/regress/sudoreplay/test5.sh
+plugins/sudoers/regress/sudoreplay/test6.out.ok
+plugins/sudoers/regress/sudoreplay/test6.sh
+plugins/sudoers/regress/sudoreplay/test7.out.ok
+plugins/sudoers/regress/sudoreplay/test7.sh
 plugins/sudoers/regress/testsudoers/group
 plugins/sudoers/regress/testsudoers/passwd
 plugins/sudoers/regress/testsudoers/test1.out.ok
