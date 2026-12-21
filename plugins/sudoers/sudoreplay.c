@@ -856,6 +856,8 @@ fill_iobuf(struct replay_closure *closure)
 	    closure->iobuf.buf + closure->iobuf.off, len, &errstr);
 	if (nread <= 0) {
 	    if (nread == 0) {
+		/* iolog_read() only sets errstr on error, not at EOF. */
+		errstr = U_("premature EOF");
 		sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
 		    "%s/%s: premature EOF, expected %zu bytes",
 		    closure->iolog_dir, iolog_fd_to_name(timing->event),
