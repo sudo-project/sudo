@@ -632,6 +632,33 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n'))
 	    line[--len] = '\0';
 
+	if (savedline != NULL) {
+	    /*
+	     * A folded line continues the previous one even when it adds
+	     * nothing, so it must be joined before an empty line can be
+	     * treated as the end of the entry.
+	     */
+	    if (len > 0) {
+		char *tmp;
+
+		/* Append to saved line. */
+		linesize = savedlen + (size_t)len + 1;
+		if ((tmp = realloc(savedline, linesize)) == NULL)
+		    goto oom;
+		memcpy(tmp + savedlen, line, (size_t)len + 1);
+		free(line);
+		line = tmp;
+		len += (ssize_t)savedlen;
+	    } else {
+		/* Nothing to append, use the saved portion as-is. */
+		free(line);
+		line = savedline;
+		linesize = savedlen + 1;
+		len = (ssize_t)savedlen;
+	    }
+	    savedline = NULL;
+	}
+
 	/* Blank line or EOF terminates an entry. */
 	if (len <= 0) {
 	    if (in_role) {
@@ -667,20 +694,6 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	    }
 	    mismatch = false;
 	    continue;
-	}
-
-	if (savedline != NULL) {
-	    char *tmp;
-
-	    /* Append to saved line. */
-	    linesize = savedlen + (size_t)len + 1;
-	    if ((tmp = realloc(savedline, linesize)) == NULL)
-		goto oom;
-	    memcpy(tmp + savedlen, line, (size_t)len + 1);
-	    free(line);
-	    line = tmp;
-	    len += (ssize_t)savedlen;
-	    savedline = NULL;
 	}
 
 	/* Check for folded line */
