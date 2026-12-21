@@ -1,0 +1,2 @@
+# sudoRole role1
+alice ALL = ALL, !/usr/bin/su
