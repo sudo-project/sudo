@@ -123,8 +123,10 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 		    sudo_lbuf_append_quoted(lbuf, "\"", "%s", name);
 		    sudo_lbuf_append(lbuf, "\"");
 		} else {
-		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED, "%s%s",
-			negated ? "!" : "", name);
+		    /* Colons are not quoted in an IPv6 address. */
+		    sudo_lbuf_append_quoted(lbuf,
+			type == NTWKADDR ? SUDOERS_QUOTED_ADDR : SUDOERS_QUOTED,
+			"%s%s", negated ? "!" : "", name);
 		}
 	    }
 	    break;
