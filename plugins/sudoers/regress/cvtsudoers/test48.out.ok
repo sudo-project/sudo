@@ -1,0 +1,4 @@
+Defaults use_pty
+
+# sudoRole role1
+user1 ALL = (www) NOEXEC: /bin/ls

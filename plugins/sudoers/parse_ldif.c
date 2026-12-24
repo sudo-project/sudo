@@ -661,7 +661,11 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 
 	/* Blank line or EOF terminates an entry. */
 	if (len <= 0) {
-	    if (in_role) {
+	    if (!in_role) {
+		/* Not a sudoRole, discard any attributes we stored. */
+		sudo_role_free(role);
+		role = NULL;
+	    } else {
 		if (role->cn != NULL && strcasecmp(role->cn, "defaults") == 0) {
 		    if (!ldif_store_options(parse_tree, role->options))
 			goto oom;
@@ -742,20 +746,19 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	    }
 	} else if (strcasecmp(name, "objectClass") == 0) {
 	    if (strcasecmp(attr, "sudoRole") == 0) {
-		/* Allocate new role as needed. */
-		if (role == NULL) {
-		    if ((role = sudo_role_alloc()) == NULL)
-			goto oom;
-		}
 		in_role = true;
 	    }
 	}
 
-	/* Not in a sudoRole, keep reading. */
-	if (!in_role)
-	    continue;
+	/*
+	 * The order of attributes in an entry is arbitrary so we may not
+	 * know whether this is a sudoRole until the end of the entry.
+	 */
+	if (role == NULL) {
+	    if ((role = sudo_role_alloc()) == NULL)
+		goto oom;
+	}
 
-	/* Part of a sudoRole, parse it. */
 	if (strcasecmp(name, "cn") == 0) {
 	    free(role->cn);
 	    role->cn = unquote_cn(attr);
