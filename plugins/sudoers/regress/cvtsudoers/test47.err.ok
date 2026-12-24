@@ -1,0 +1,3 @@
+cvtsudoers: invalid sudoUser attribute: 
+cvtsudoers: invalid sudoUser attribute: !
+cvtsudoers: ignoring incomplete sudoRole: cn: role1

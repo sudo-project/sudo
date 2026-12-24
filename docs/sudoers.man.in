@@ -854,6 +854,11 @@ It is a syntax error to redefine an existing
 It is possible to use the same name for
 \fIaliases\fR
 of different types, but this is not recommended.
+An
+\fIalias\fR
+may refer to other
+\fIaliases\fR
+of the same type, up to a hard limit of 128 levels.
 .PP
 The definitions of what constitutes a valid
 \fIalias\fR

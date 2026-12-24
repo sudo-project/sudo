@@ -50,8 +50,19 @@ alias_compare(const void *v1, const void *v2)
 }
 
 /*
+ * An alias may refer to other aliases, which are resolved recursively.
+ * Limit the nesting level to avoid running out of stack space.
+ */
+#define MAX_ALIAS_DEPTH		128
+
+/* Number of aliases currently in use. */
+static int alias_depth;
+
+/*
  * Search the tree for an alias with the specified name and type.
- * Returns a pointer to the alias structure or NULL if not found.
+ * Returns a pointer to the alias structure or NULL on error, setting
+ * errno to ENOENT if the alias was not found, ELOOP if it refers to
+ * itself or E2BIG if there are too many levels of nested aliases.
  * Caller is responsible for calling alias_put() on the returned
  * alias to mark it as unused.
  */
@@ -80,6 +91,11 @@ alias_get(const struct sudoers_parse_tree *parse_tree, const char *name,
 	    errno = ELOOP;
 	    debug_return_ptr(NULL);
 	}
+	if (alias_depth >= MAX_ALIAS_DEPTH) {
+	    errno = E2BIG;
+	    debug_return_ptr(NULL);
+	}
+	alias_depth++;
 	a->used = true;
     } else {
 	errno = ENOENT;
@@ -95,7 +111,79 @@ alias_put(struct alias *a)
 {
     debug_decl(alias_put, SUDOERS_DEBUG_ALIAS);
     a->used = false;
+    alias_depth--;
     debug_return;
+}
+
+/*
+ * Determine how many levels of nested aliases the named alias has,
+ * including itself.  The result is cached in the alias.
+ * Returns 0 if the alias is undefined or part of a cycle and
+ * -1 if there are too many levels.
+ */
+static int
+alias_get_depth(struct sudoers_parse_tree *parse_tree, const char *name,
+    short type)
+{
+    struct alias *a;
+    struct member *m;
+    int depth = 0;
+    debug_decl(alias_get_depth, SUDOERS_DEBUG_ALIAS);
+
+    if ((a = alias_get(parse_tree, name, type)) == NULL)
+	debug_return_int(errno == E2BIG ? -1 : 0);
+
+    if (a->depth == 0) {
+	TAILQ_FOREACH(m, &a->members, entries) {
+	    if (m->type == ALIAS) {
+		const int n = alias_get_depth(parse_tree, m->name, type);
+		if (n == -1) {
+		    depth = -1;
+		    break;
+		}
+		if (n > depth)
+		    depth = n;
+	    }
+	}
+	if (depth == -1 || depth >= MAX_ALIAS_DEPTH)
+	    a->depth = -1;
+	else
+	    a->depth = depth + 1;
+    }
+    depth = a->depth;
+    alias_put(a);
+
+    debug_return_int(depth);
+}
+
+/* Callback for alias_check_depth(), stops at the first bad alias. */
+static int
+alias_check_depth_cb(struct sudoers_parse_tree *parse_tree, struct alias *a,
+    void *v)
+{
+    struct alias **bad = v;
+    debug_decl(alias_check_depth_cb, SUDOERS_DEBUG_ALIAS);
+
+    if (alias_get_depth(parse_tree, a->name, a->type) == -1) {
+	*bad = a;
+	debug_return_int(-1);
+    }
+    debug_return_int(0);
+}
+
+/*
+ * Check for aliases with too many levels of nested aliases.
+ * Returns the first such alias found or NULL if there are none.
+ */
+struct alias *
+alias_check_depth(struct sudoers_parse_tree *parse_tree)
+{
+    struct alias *bad = NULL;
+    debug_decl(alias_check_depth, SUDOERS_DEBUG_ALIAS);
+
+    alias_apply(parse_tree, alias_check_depth_cb, &bad);
+
+    debug_return_ptr(bad);
 }
 
 /*
