@@ -205,3 +205,48 @@ parse_gentime(const char *timestr)
 
     debug_return_time_t(result);
 }
+
+/*
+ * Format a Unix time as Generalized Time, using UTC when possible.
+ * The year is limited to 4 digits but a time parsed with a time zone
+ * offset may be up to a day outside that range.  Use the largest
+ * offset for those to bring the year back into range.
+ * Returns true on success and false if t cannot be represented or
+ * if buf is too small, setting buf to the empty string.
+ */
+bool
+format_gentime(time_t t, char *buf, size_t bufsize)
+{
+    const time_t max_offset = ((23 * 60) + 59) * 60;
+    const char *zone = "Z";
+    struct tm tm;
+    int len;
+    debug_decl(format_gentime, SUDOERS_DEBUG_PARSER);
+
+    if (gmtime_r(&t, &tm) == NULL)
+	goto bad;
+    if (tm.tm_year + 1900 > 9999) {
+	zone = "-2359";
+	t -= max_offset;
+    } else if (tm.tm_year + 1900 < 0) {
+	zone = "+2359";
+	t += max_offset;
+    }
+    if (gmtime_r(&t, &tm) == NULL)
+	goto bad;
+    if (tm.tm_year + 1900 > 9999 || tm.tm_year + 1900 < 0)
+	goto bad;
+
+    len = snprintf(buf, bufsize, "%04d%02d%02d%02d%02d%02d%s",
+	tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour,
+	tm.tm_min, tm.tm_sec, zone);
+    if (len > 0 && (size_t)len < bufsize)
+	debug_return_bool(true);
+
+bad:
+    sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
+	"unable to format time %lld", (long long)t);
+    if (bufsize != 0)
+	buf[0] = '\0';
+    debug_return_bool(false);
+}

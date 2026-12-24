@@ -448,13 +448,11 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     struct cmndspec *cs, struct cmndspec **nextp,
     struct defaults_list *options, bool expand_aliases)
 {
-    char timebuf[sizeof("20120727121554Z")];
+    char timebuf[sizeof("20120727121554+0000")];
     struct cmndspec *next = *nextp;
     bool need_comma = false;
     struct member *m;
-    struct tm gmt;
     bool last_one, quoted = false;
-    size_t len;
     debug_decl(print_cmndspec_csv, SUDOERS_DEBUG_UTIL);
 
     if (cs->runasuserlist != NULL) {
@@ -476,31 +474,19 @@ print_cmndspec_csv(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     /* We don't know how many options there will be so always quote it. */
     putc('"', fp);
     if (cs->notbefore != UNSPEC) {
-	if (gmtime_r(&cs->notbefore, &gmt) == NULL) {
-	    sudo_warn("%s", U_("unable to get GMT time"));
+	if (!format_gentime(cs->notbefore, timebuf, sizeof(timebuf))) {
+	    sudo_warnx("%s", U_("unable to format timestamp"));
 	} else {
-	    timebuf[sizeof(timebuf) - 1] = '\0';
-	    len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		sudo_warnx("%s", U_("unable to format timestamp"));
-	    } else {
-		fprintf(fp, "%snotbefore=%s", need_comma ? "," : "", timebuf); // -V547
-		need_comma = true;
-	    }
+	    fprintf(fp, "%snotbefore=%s", need_comma ? "," : "", timebuf); // -V547
+	    need_comma = true;
 	}
     }
     if (cs->notafter != UNSPEC) {
-	if (gmtime_r(&cs->notafter, &gmt) == NULL) {
-	    sudo_warn("%s", U_("unable to get GMT time"));
+	if (!format_gentime(cs->notafter, timebuf, sizeof(timebuf))) {
+	    sudo_warnx("%s", U_("unable to format timestamp"));
 	} else {
-	    timebuf[sizeof(timebuf) - 1] = '\0';
-	    len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		sudo_warnx("%s", U_("unable to format timestamp"));
-	    } else {
-		fprintf(fp, "%snotafter=%s", need_comma ? "," : "", timebuf);
-		need_comma = true;
-	    }
+	    fprintf(fp, "%snotafter=%s", need_comma ? "," : "", timebuf);
+	    need_comma = true;
 	}
     }
 

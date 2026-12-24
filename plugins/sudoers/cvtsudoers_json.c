@@ -684,14 +684,12 @@ print_cmndspec_json(struct json_container *jsonc,
     const struct sudoers_parse_tree *parse_tree, struct cmndspec *cs,
     struct cmndspec **nextp, struct defaults_list *options, bool expand_aliases)
 {
-    char timebuf[sizeof("20120727121554Z")];
+    char timebuf[sizeof("20120727121554+0000")];
     struct cmndspec *next = *nextp;
     bool has_options = false;
     struct json_value value;
     struct defaults *def;
     struct member *m;
-    struct tm gmt;
-    size_t len;
     debug_decl(print_cmndspec_json, SUDOERS_DEBUG_UTIL);
 
     /* Open Cmnd_Spec object. */
@@ -754,35 +752,23 @@ print_cmndspec_json(struct json_container *jsonc,
 		goto oom;
 	}
 	if (cs->notbefore != UNSPEC) {
-	    if (gmtime_r(&cs->notbefore, &gmt) == NULL) {
-		sudo_warn("%s", U_("unable to get GMT time"));
+	    if (!format_gentime(cs->notbefore, timebuf, sizeof(timebuf))) {
+		sudo_warnx("%s", U_("unable to format timestamp"));
 	    } else {
-		timebuf[sizeof(timebuf) - 1] = '\0';
-		len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		    sudo_warnx("%s", U_("unable to format timestamp"));
-		} else {
-		    value.type = JSON_STRING;
-		    value.u.string = timebuf;
-		    if (!sudo_json_add_value_as_object(jsonc, "notbefore", &value))
-			goto oom;
-		}
+		value.type = JSON_STRING;
+		value.u.string = timebuf;
+		if (!sudo_json_add_value_as_object(jsonc, "notbefore", &value))
+		    goto oom;
 	    }
 	}
 	if (cs->notafter != UNSPEC) {
-	    if (gmtime_r(&cs->notafter, &gmt) == NULL) {
-		sudo_warn("%s", U_("unable to get GMT time"));
+	    if (!format_gentime(cs->notafter, timebuf, sizeof(timebuf))) {
+		sudo_warnx("%s", U_("unable to format timestamp"));
 	    } else {
-		timebuf[sizeof(timebuf) - 1] = '\0';
-		len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		    sudo_warnx("%s", U_("unable to format timestamp"));
-		} else {
-		    value.type = JSON_STRING;
-		    value.u.string = timebuf;
-		    if (!sudo_json_add_value_as_object(jsonc, "notafter", &value))
-			goto oom;
-		}
+		value.type = JSON_STRING;
+		value.u.string = timebuf;
+		if (!sudo_json_add_value_as_object(jsonc, "notafter", &value))
+		    goto oom;
 	    }
 	}
 	if (tag.nopasswd != UNSPEC) {

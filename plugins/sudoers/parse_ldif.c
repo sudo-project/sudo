@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #ifdef HAVE_STRINGS_H
 # include <strings.h>
 #endif /* HAVE_STRINGS_H */
@@ -35,8 +36,6 @@
 struct sudo_role {
     STAILQ_ENTRY(sudo_role) entries;
     char *cn;
-    char *notbefore;
-    char *notafter;
     double order;
     struct sudoers_str_list *cmnds;
     struct sudoers_str_list *hosts;
@@ -44,6 +43,8 @@ struct sudo_role {
     struct sudoers_str_list *runasusers;
     struct sudoers_str_list *runasgroups;
     struct sudoers_str_list *options;
+    struct sudoers_str_list *notbefore;
+    struct sudoers_str_list *notafter;
 };
 STAILQ_HEAD(sudo_role_list, sudo_role);
 
@@ -54,14 +55,14 @@ sudo_role_free(struct sudo_role *role)
 
     if (role != NULL) {
 	free(role->cn);
-	free(role->notbefore);
-	free(role->notafter);
 	str_list_free(role->cmnds);
 	str_list_free(role->hosts);
 	str_list_free(role->users);
 	str_list_free(role->runasusers);
 	str_list_free(role->runasgroups);
 	str_list_free(role->options);
+	str_list_free(role->notbefore);
+	str_list_free(role->notafter);
 	free(role);
     }
 
@@ -82,9 +83,12 @@ sudo_role_alloc(void)
 	role->runasusers = str_list_alloc();
 	role->runasgroups = str_list_alloc();
 	role->options = str_list_alloc();
+	role->notbefore = str_list_alloc();
+	role->notafter = str_list_alloc();
 	if (role->cmnds == NULL || role->hosts == NULL ||
 	    role->users == NULL || role->runasusers == NULL ||
-	    role->runasgroups == NULL || role->options == NULL) {
+	    role->runasgroups == NULL || role->options == NULL ||
+	    role->notbefore == NULL || role->notafter == NULL) {
 	    sudo_role_free(role);
 	    role = NULL;
 	}
@@ -435,8 +439,8 @@ role_to_sudoers(struct sudoers_parse_tree *parse_tree, struct sudo_role *role,
     priv = sudo_ldap_role_to_priv(role->cn, STAILQ_FIRST(role->hosts),
 	STAILQ_FIRST(role->runasusers), STAILQ_FIRST(role->runasgroups),
 	STAILQ_FIRST(role->cmnds), STAILQ_FIRST(role->options),
-	role->notbefore, role->notafter, true, store_options,
-	sudoers_string_iter);
+	STAILQ_FIRST(role->notbefore), STAILQ_FIRST(role->notafter),
+	true, store_options, sudoers_string_iter);
     if (priv == NULL) {
 	/* Error message displayed by sudo_ldap_role_to_priv(). */
 	if (!reuse_userspec)
@@ -661,7 +665,11 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 
 	/* Blank line or EOF terminates an entry. */
 	if (len <= 0) {
-	    if (in_role) {
+	    if (!in_role) {
+		/* Not a sudoRole, discard any attributes we stored. */
+		sudo_role_free(role);
+		role = NULL;
+	    } else {
 		if (role->cn != NULL && strcasecmp(role->cn, "defaults") == 0) {
 		    if (!ldif_store_options(parse_tree, role->options))
 			goto oom;
@@ -742,20 +750,19 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	    }
 	} else if (strcasecmp(name, "objectClass") == 0) {
 	    if (strcasecmp(attr, "sudoRole") == 0) {
-		/* Allocate new role as needed. */
-		if (role == NULL) {
-		    if ((role = sudo_role_alloc()) == NULL)
-			goto oom;
-		}
 		in_role = true;
 	    }
 	}
 
-	/* Not in a sudoRole, keep reading. */
-	if (!in_role)
-	    continue;
+	/*
+	 * The order of attributes in an entry is arbitrary so we may not
+	 * know whether this is a sudoRole until the end of the entry.
+	 */
+	if (role == NULL) {
+	    if ((role = sudo_role_alloc()) == NULL)
+		goto oom;
+	}
 
-	/* Part of a sudoRole, parse it. */
 	if (strcasecmp(name, "cn") == 0) {
 	    free(role->cn);
 	    role->cn = unquote_cn(attr);
@@ -785,19 +792,16 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	} else if (strcasecmp(name, "sudoOrder") == 0) {
 	    char *ep;
 	    role->order = strtod(attr, &ep);
-	    if (ep == attr || *ep != '\0') {
+	    if (ep == attr || *ep != '\0' || !isfinite(role->order)) {
 		sudo_warnx(U_("invalid sudoOrder attribute: %s"), attr);
+		role->order = 0.0;
 		errors++;
 	    }
 	} else if (strcasecmp(name, "sudoNotBefore") == 0) {
-	    free(role->notbefore);
-	    role->notbefore = strdup(attr);
-	    if (role->notbefore == NULL)
+	    if (!ldif_store_string(attr, role->notbefore, false))
 		goto oom;
 	} else if (strcasecmp(name, "sudoNotAfter") == 0) {
-	    free(role->notafter);
-	    role->notafter = strdup(attr);
-	    if (role->notafter == NULL)
+	    if (!ldif_store_string(attr, role->notafter, false))
 		goto oom;
 	}
     }

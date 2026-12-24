@@ -194,6 +194,16 @@ display_cmndspec_long(const struct sudoers_parse_tree *parse_tree,
 	    sudo_lbuf_append(lbuf, "%slog_input, ", cs->tags.log_input ? "" : "!");
 	if (TAG_SET(cs->tags.log_output))
 	    sudo_lbuf_append(lbuf, "%slog_output, ", cs->tags.log_output ? "" : "!");
+	if (TAG_SET(cs->tags.send_mail)) {
+	    if (cs->tags.send_mail) {
+		sudo_lbuf_append(lbuf, "mail_all_cmnds, ");
+	    } else {
+		sudo_lbuf_append(lbuf,
+		    "!mail_all_cmnds, !mail_always, !mail_no_perms, ");
+	    }
+	}
+	if (TAG_SET(cs->tags.follow))
+	    sudo_lbuf_append(lbuf, "%ssudoedit_follow, ", cs->tags.follow ? "" : "!");
 	if (lbuf->buf[lbuf->len - 2] == ',') {
 	    lbuf->len -= 2;	/* remove trailing ", " */
 	    sudo_lbuf_append(lbuf, "\n");
@@ -222,24 +232,14 @@ display_cmndspec_long(const struct sudoers_parse_tree *parse_tree,
 	    sudo_lbuf_append(lbuf, "    Timeout: %s\n", numbuf);
 	}
 	if (cs->notbefore != UNSPEC) {
-	    char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	    struct tm gmt;
-	    size_t len;
-	    if (gmtime_r(&cs->notbefore, &gmt) != NULL) {
-		len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		    sudo_lbuf_append(lbuf, "    NotBefore: %s\n", buf);
-	    }
+	    char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	    if (format_gentime(cs->notbefore, buf, sizeof(buf)))
+		sudo_lbuf_append(lbuf, "    NotBefore: %s\n", buf);
 	}
 	if (cs->notafter != UNSPEC) {
-	    char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	    struct tm gmt;
-	    size_t len;
-	    if (gmtime_r(&cs->notafter, &gmt) != NULL) {
-		len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		    sudo_lbuf_append(lbuf, "    NotAfter: %s\n", buf);
-	    }
+	    char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	    if (format_gentime(cs->notafter, buf, sizeof(buf)))
+		sudo_lbuf_append(lbuf, "    NotAfter: %s\n", buf);
 	}
 	sudo_lbuf_append(lbuf, "%s", _("    Commands:\n"));
     }

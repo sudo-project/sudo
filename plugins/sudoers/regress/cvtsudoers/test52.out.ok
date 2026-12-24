@@ -1,0 +1,5 @@
+root ALL = /bin/echo a\	b
+
+root ALL = /bin/echo a\\b c\\
+
+root ALL = /bin/echo \* \\\* a\,b\:c\=d\#e
