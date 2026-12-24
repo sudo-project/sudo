@@ -193,15 +193,25 @@ parse_gentime(const char *timestr)
     tm.tm_year -= 1900;
     tm.tm_mon--;
 
-    if (islocal) {
-	result = mktime(&tm);
-    } else {
-	result = timegm(&tm);
-	if (result != -1) {
-	    /* Adjust time based on supplied GMT offset. */
-	    result -= tzoff;
-	}
+    /* A result of -1 is also a valid time, tm_wday is only set on success. */
+    tm.tm_wday = -1;
+    result = islocal ? mktime(&tm) : timegm(&tm);
+    if (result == -1 && tm.tm_wday == -1) {
+	sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
+	    "unable to convert general time string %s", timestr);
+	debug_return_time_t(-1);
     }
+    if (!islocal) {
+	/* Adjust time based on supplied GMT offset. */
+	result -= tzoff;
+    }
+
+    /*
+     * We use -1 to indicate an error and the caller uses it for a time that
+     * is not set.  Use the previous second for 1969-12-31 23:59:59 UTC.
+     */
+    if (result == -1)
+	result = -2;
 
     debug_return_time_t(result);
 }
