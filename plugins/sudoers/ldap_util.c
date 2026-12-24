@@ -342,13 +342,42 @@ sudo_ldap_extract_digests(char **cmnd, struct command_digest_list *digests)
 }
 
 /*
+ * Parse a list of sudoNotBefore or sudoNotAfter values, storing the
+ * earliest or latest time respectively in result.  The values may be
+ * in any order.  Returns false if one of the values is invalid.
+ */
+static bool
+sudo_ldap_parse_times(void *times, const char *attr, bool earliest,
+    bool warnings, sudo_ldap_iter_t iter, time_t *result)
+{
+    bool first = true, ret = true;
+    const char *str;
+    debug_decl(sudo_ldap_parse_times, SUDOERS_DEBUG_LDAP);
+
+    while ((str = iter(&times)) != NULL) {
+	const time_t t = parse_gentime(str);
+	if (t == -1) {
+	    if (warnings)
+		sudo_warnx(U_("invalid %s value: %s"), attr, str);
+	    ret = false;
+	    continue;
+	}
+	if (first || (earliest ? t < *result : t > *result))
+	    *result = t;
+	first = false;
+    }
+
+    debug_return_bool(ret);
+}
+
+/*
  * Convert an LDAP sudoRole to a sudoers privilege.
  * Pass in struct berval ** for LDAP or char *** for SSSD.
  */
 struct privilege *
 sudo_ldap_role_to_priv(const char *cn, void *hosts, void *runasusers,
-    void *runasgroups, void *cmnds, void *opts, const char *notbefore,
-    const char *notafter, bool warnings, bool store_options,
+    void *runasgroups, void *cmnds, void *opts, void *notbefore,
+    void *notafter, bool warnings, bool store_options,
     sudo_ldap_iter_t iter)
 {
     struct cmndspec_list negated_cmnds = TAILQ_HEAD_INITIALIZER(negated_cmnds);
@@ -465,26 +494,14 @@ sudo_ldap_role_to_priv(const char *cn, void *hosts, void *runasusers,
 	     * so an invalid value would otherwise remove the restriction.
 	     * Treat an entry with an invalid time as having expired.
 	     */
-	    if (notbefore != NULL) {
-		cmndspec->notbefore = parse_gentime(notbefore);
-		if (cmndspec->notbefore == -1) {
-		    if (warnings) {
-			sudo_warnx(U_("invalid sudoNotBefore value: %s"),
-			    notbefore);
-		    }
-		    bad_time = true;
-		}
-	    }
-	    if (notafter != NULL) {
-		cmndspec->notafter = parse_gentime(notafter);
-		if (cmndspec->notafter == -1) {
-		    if (warnings) {
-			sudo_warnx(U_("invalid sudoNotAfter value: %s"),
-			    notafter);
-		    }
-		    bad_time = true;
-		}
-	    }
+	    if (notbefore != NULL && !sudo_ldap_parse_times(notbefore,
+		    "sudoNotBefore", true, warnings, iter,
+		    &cmndspec->notbefore))
+		bad_time = true;
+	    if (notafter != NULL && !sudo_ldap_parse_times(notafter,
+		    "sudoNotAfter", false, warnings, iter,
+		    &cmndspec->notafter))
+		bad_time = true;
 	    if (bad_time) {
 		cmndspec->notbefore = UNSPEC;
 		cmndspec->notafter = 0;

@@ -877,6 +877,8 @@ plugins/sudoers/regress/cvtsudoers/test46.out.ok
 plugins/sudoers/regress/cvtsudoers/test46.sh
 plugins/sudoers/regress/cvtsudoers/test48.out.ok
 plugins/sudoers/regress/cvtsudoers/test48.sh
+plugins/sudoers/regress/cvtsudoers/test49.out.ok
+plugins/sudoers/regress/cvtsudoers/test49.sh
 plugins/sudoers/regress/cvtsudoers/test5.out.ok
 plugins/sudoers/regress/cvtsudoers/test5.sh
 plugins/sudoers/regress/cvtsudoers/test6.out.ok

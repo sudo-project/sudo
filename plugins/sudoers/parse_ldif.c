@@ -35,8 +35,6 @@
 struct sudo_role {
     STAILQ_ENTRY(sudo_role) entries;
     char *cn;
-    char *notbefore;
-    char *notafter;
     double order;
     struct sudoers_str_list *cmnds;
     struct sudoers_str_list *hosts;
@@ -44,6 +42,8 @@ struct sudo_role {
     struct sudoers_str_list *runasusers;
     struct sudoers_str_list *runasgroups;
     struct sudoers_str_list *options;
+    struct sudoers_str_list *notbefore;
+    struct sudoers_str_list *notafter;
 };
 STAILQ_HEAD(sudo_role_list, sudo_role);
 
@@ -54,14 +54,14 @@ sudo_role_free(struct sudo_role *role)
 
     if (role != NULL) {
 	free(role->cn);
-	free(role->notbefore);
-	free(role->notafter);
 	str_list_free(role->cmnds);
 	str_list_free(role->hosts);
 	str_list_free(role->users);
 	str_list_free(role->runasusers);
 	str_list_free(role->runasgroups);
 	str_list_free(role->options);
+	str_list_free(role->notbefore);
+	str_list_free(role->notafter);
 	free(role);
     }
 
@@ -82,9 +82,12 @@ sudo_role_alloc(void)
 	role->runasusers = str_list_alloc();
 	role->runasgroups = str_list_alloc();
 	role->options = str_list_alloc();
+	role->notbefore = str_list_alloc();
+	role->notafter = str_list_alloc();
 	if (role->cmnds == NULL || role->hosts == NULL ||
 	    role->users == NULL || role->runasusers == NULL ||
-	    role->runasgroups == NULL || role->options == NULL) {
+	    role->runasgroups == NULL || role->options == NULL ||
+	    role->notbefore == NULL || role->notafter == NULL) {
 	    sudo_role_free(role);
 	    role = NULL;
 	}
@@ -435,8 +438,8 @@ role_to_sudoers(struct sudoers_parse_tree *parse_tree, struct sudo_role *role,
     priv = sudo_ldap_role_to_priv(role->cn, STAILQ_FIRST(role->hosts),
 	STAILQ_FIRST(role->runasusers), STAILQ_FIRST(role->runasgroups),
 	STAILQ_FIRST(role->cmnds), STAILQ_FIRST(role->options),
-	role->notbefore, role->notafter, true, store_options,
-	sudoers_string_iter);
+	STAILQ_FIRST(role->notbefore), STAILQ_FIRST(role->notafter),
+	true, store_options, sudoers_string_iter);
     if (priv == NULL) {
 	/* Error message displayed by sudo_ldap_role_to_priv(). */
 	if (!reuse_userspec)
@@ -793,14 +796,10 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 		errors++;
 	    }
 	} else if (strcasecmp(name, "sudoNotBefore") == 0) {
-	    free(role->notbefore);
-	    role->notbefore = strdup(attr);
-	    if (role->notbefore == NULL)
+	    if (!ldif_store_string(attr, role->notbefore, false))
 		goto oom;
 	} else if (strcasecmp(name, "sudoNotAfter") == 0) {
-	    free(role->notafter);
-	    role->notafter = strdup(attr);
-	    if (role->notafter == NULL)
+	    if (!ldif_store_string(attr, role->notafter, false))
 		goto oom;
 	}
     }

@@ -1145,8 +1145,7 @@ ldap_entry_to_priv(LDAP *ld, LDAPMessage *entry, int *rc_out)
 	goto cleanup;
 
     priv = sudo_ldap_role_to_priv(cn, hosts, runasusers, runasgroups,
-	cmnds, opts, notbefore ? notbefore[0]->bv_val : NULL,
-	notafter ? notafter[0]->bv_val : NULL, false, true, berval_iter);
+	cmnds, opts, notbefore, notafter, false, true, berval_iter);
     if (priv == NULL) {
 	rc = LDAP_NO_MEMORY;
 	goto cleanup;
