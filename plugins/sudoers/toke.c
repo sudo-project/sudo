@@ -3914,10 +3914,15 @@ case 22:
 YY_RULE_SETUP
 #line 333 "toke.l"
 {
-			    /* Only return DIGEST if the length is correct. */
+			    /*
+			     * Only return DIGEST if the length is correct.
+			     * This may also be a base64 digest, without padding,
+			     * that only contains characters used in hex.
+			     */
 			    size_t digest_len =
 				sudo_digest_getlen(digest_type);
-			    if ((size_t)sudoersleng == digest_len * 2) {
+			    if ((size_t)sudoersleng == digest_len * 2 ||
+				(size_t)sudoersleng == (4 * digest_len + 2) / 3) {
 				if (!fill(sudoerstext, sudoersleng))
 				    yyterminate();
 				BEGIN INITIAL;
@@ -3930,7 +3935,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 23:
 YY_RULE_SETUP
-#line 348 "toke.l"
+#line 353 "toke.l"
 {
 			    /* Only return DIGEST if the length is correct. */
 			    size_t len, digest_len =
@@ -3955,7 +3960,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 24:
 YY_RULE_SETUP
-#line 370 "toke.l"
+#line 375 "toke.l"
 {
 			    if (continued) {
 				sudoers_errstr = N_("invalid line continuation");
@@ -3970,7 +3975,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 25:
 YY_RULE_SETUP
-#line 382 "toke.l"
+#line 387 "toke.l"
 {
 			    if (continued) {
 				sudoers_errstr = N_("invalid line continuation");
@@ -3986,7 +3991,7 @@ YY_RULE_SETUP
 case 26:
 /* rule 26 can match eol */
 YY_RULE_SETUP
-#line 394 "toke.l"
+#line 399 "toke.l"
 {
 			    if (continued) {
 				sudoers_errstr = N_("invalid line continuation");
@@ -4006,7 +4011,7 @@ YY_RULE_SETUP
 case 27:
 /* rule 27 can match eol */
 YY_RULE_SETUP
-#line 410 "toke.l"
+#line 415 "toke.l"
 {
 			    if (continued) {
 				sudoers_errstr = N_("invalid line continuation");
@@ -4025,7 +4030,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 28:
 YY_RULE_SETUP
-#line 426 "toke.l"
+#line 431 "toke.l"
 {
 			    char deftype;
 			    size_t n;
@@ -4069,7 +4074,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 29:
 YY_RULE_SETUP
-#line 467 "toke.l"
+#line 472 "toke.l"
 {
 			    size_t n;
 
@@ -4099,7 +4104,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 30:
 YY_RULE_SETUP
-#line 494 "toke.l"
+#line 499 "toke.l"
 {
 				/* cmnd does not require passwd for this user */
 			    	LEXTRACE("NOPASSWD ");
@@ -4108,7 +4113,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 31:
 YY_RULE_SETUP
-#line 500 "toke.l"
+#line 505 "toke.l"
 {
 				/* cmnd requires passwd for this user */
 			    	LEXTRACE("PASSWD ");
@@ -4117,7 +4122,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 32:
 YY_RULE_SETUP
-#line 506 "toke.l"
+#line 511 "toke.l"
 {
 			    	LEXTRACE("NOEXEC ");
 			    	return NOEXEC;
@@ -4125,7 +4130,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 33:
 YY_RULE_SETUP
-#line 511 "toke.l"
+#line 516 "toke.l"
 {
 			    	LEXTRACE("EXEC ");
 			    	return EXEC;
@@ -4133,7 +4138,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 34:
 YY_RULE_SETUP
-#line 516 "toke.l"
+#line 521 "toke.l"
 {
 			    	LEXTRACE("INTERCEPT ");
 			    	return INTERCEPT;
@@ -4141,7 +4146,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 35:
 YY_RULE_SETUP
-#line 521 "toke.l"
+#line 526 "toke.l"
 {
 			    	LEXTRACE("NOINTERCEPT ");
 			    	return NOINTERCEPT;
@@ -4149,7 +4154,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 36:
 YY_RULE_SETUP
-#line 526 "toke.l"
+#line 531 "toke.l"
 {
 			    	LEXTRACE("SETENV ");
 			    	return SETENV;
@@ -4157,7 +4162,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 37:
 YY_RULE_SETUP
-#line 531 "toke.l"
+#line 536 "toke.l"
 {
 			    	LEXTRACE("NOSETENV ");
 			    	return NOSETENV;
@@ -4165,7 +4170,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 38:
 YY_RULE_SETUP
-#line 536 "toke.l"
+#line 541 "toke.l"
 {
 			    	LEXTRACE("LOG_OUTPUT ");
 			    	return LOG_OUTPUT;
@@ -4173,7 +4178,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 39:
 YY_RULE_SETUP
-#line 541 "toke.l"
+#line 546 "toke.l"
 {
 			    	LEXTRACE("NOLOG_OUTPUT ");
 			    	return NOLOG_OUTPUT;
@@ -4181,7 +4186,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 40:
 YY_RULE_SETUP
-#line 546 "toke.l"
+#line 551 "toke.l"
 {
 			    	LEXTRACE("LOG_INPUT ");
 			    	return LOG_INPUT;
@@ -4189,7 +4194,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 41:
 YY_RULE_SETUP
-#line 551 "toke.l"
+#line 556 "toke.l"
 {
 			    	LEXTRACE("NOLOG_INPUT ");
 			    	return NOLOG_INPUT;
@@ -4197,7 +4202,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 42:
 YY_RULE_SETUP
-#line 556 "toke.l"
+#line 561 "toke.l"
 {
 			    	LEXTRACE("MAIL ");
 			    	return MAIL;
@@ -4205,7 +4210,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 43:
 YY_RULE_SETUP
-#line 561 "toke.l"
+#line 566 "toke.l"
 {
 			    	LEXTRACE("NOMAIL ");
 			    	return NOMAIL;
@@ -4213,7 +4218,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 44:
 YY_RULE_SETUP
-#line 566 "toke.l"
+#line 571 "toke.l"
 {
 			    	LEXTRACE("FOLLOW ");
 			    	return FOLLOWLNK;
@@ -4221,7 +4226,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 45:
 YY_RULE_SETUP
-#line 571 "toke.l"
+#line 576 "toke.l"
 {
 			    	LEXTRACE("NOFOLLOW ");
 			    	return NOFOLLOWLNK;
@@ -4229,7 +4234,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 46:
 YY_RULE_SETUP
-#line 576 "toke.l"
+#line 581 "toke.l"
 {
 			    if (sudoerstext[0] == '+')
 				sudoers_errstr = N_("empty netgroup");
@@ -4241,7 +4246,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 47:
 YY_RULE_SETUP
-#line 585 "toke.l"
+#line 590 "toke.l"
 {
 			    /* netgroup */
 			    if (!fill(sudoerstext, sudoersleng))
@@ -4252,7 +4257,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 48:
 YY_RULE_SETUP
-#line 593 "toke.l"
+#line 598 "toke.l"
 {
 			    /* group */
 			    if (!fill(sudoerstext, sudoersleng))
@@ -4263,7 +4268,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 49:
 YY_RULE_SETUP
-#line 601 "toke.l"
+#line 606 "toke.l"
 {
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();
@@ -4273,7 +4278,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 50:
 YY_RULE_SETUP
-#line 608 "toke.l"
+#line 613 "toke.l"
 {
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();
@@ -4283,7 +4288,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 51:
 YY_RULE_SETUP
-#line 615 "toke.l"
+#line 620 "toke.l"
 {
 			    if (!ipv6_valid(sudoerstext)) {
 				sudoers_errstr = N_("invalid IPv6 address");
@@ -4298,7 +4303,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 52:
 YY_RULE_SETUP
-#line 627 "toke.l"
+#line 632 "toke.l"
 {
 			    if (!ipv6_valid(sudoerstext)) {
 				sudoers_errstr = N_("invalid IPv6 address");
@@ -4313,7 +4318,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 53:
 YY_RULE_SETUP
-#line 639 "toke.l"
+#line 644 "toke.l"
 {
 			    LEXTRACE("ALL ");
 			    return ALL;
@@ -4322,7 +4327,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 54:
 YY_RULE_SETUP
-#line 645 "toke.l"
+#line 650 "toke.l"
 {
 			    LEXTRACE("CMND_TIMEOUT ");
 			    return CMND_TIMEOUT;
@@ -4330,7 +4335,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 55:
 YY_RULE_SETUP
-#line 650 "toke.l"
+#line 655 "toke.l"
 {
 			    LEXTRACE("NOTBEFORE ");
 			    return NOTBEFORE;
@@ -4338,7 +4343,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 56:
 YY_RULE_SETUP
-#line 655 "toke.l"
+#line 660 "toke.l"
 {
 			    LEXTRACE("NOTAFTER ");
 			    return NOTAFTER;
@@ -4346,7 +4351,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 57:
 YY_RULE_SETUP
-#line 660 "toke.l"
+#line 665 "toke.l"
 {
 			    LEXTRACE("CWD ");
 			    prev_state = YY_START;
@@ -4356,7 +4361,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 58:
 YY_RULE_SETUP
-#line 667 "toke.l"
+#line 672 "toke.l"
 {
 			    LEXTRACE("CHROOT ");
 			    prev_state = YY_START;
@@ -4366,7 +4371,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 59:
 YY_RULE_SETUP
-#line 674 "toke.l"
+#line 679 "toke.l"
 {
 			    LEXTRACE("ROLE ");
 			    return ROLE;
@@ -4374,7 +4379,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 60:
 YY_RULE_SETUP
-#line 679 "toke.l"
+#line 684 "toke.l"
 {
 			    LEXTRACE("TYPE ");
 			    return TYPE;
@@ -4382,7 +4387,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 61:
 YY_RULE_SETUP
-#line 683 "toke.l"
+#line 688 "toke.l"
 {
 			    LEXTRACE("APPARMOR_PROFILE ");
 			    return APPARMOR_PROFILE;
@@ -4390,7 +4395,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 62:
 YY_RULE_SETUP
-#line 687 "toke.l"
+#line 692 "toke.l"
 {
 			    LEXTRACE("PRIVS ");
 			    return PRIVS;
@@ -4398,7 +4403,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 63:
 YY_RULE_SETUP
-#line 692 "toke.l"
+#line 697 "toke.l"
 {
 			    LEXTRACE("LIMITPRIVS ");
 			    return LIMITPRIVS;
@@ -4406,7 +4411,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 64:
 YY_RULE_SETUP
-#line 697 "toke.l"
+#line 702 "toke.l"
 {
 			    if (!fill(sudoerstext, sudoersleng))
 				yyterminate();
@@ -4416,7 +4421,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 65:
 YY_RULE_SETUP
-#line 704 "toke.l"
+#line 709 "toke.l"
 {
 			    /* XXX - no way to specify digest for command */
 			    /* no command args allowed for Defaults!/path */
@@ -4428,7 +4433,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 66:
 YY_RULE_SETUP
-#line 713 "toke.l"
+#line 718 "toke.l"
 {
 			    digest_type = SUDO_DIGEST_SHA224;
 			    BEGIN WANTDIGEST;
@@ -4438,7 +4443,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 67:
 YY_RULE_SETUP
-#line 720 "toke.l"
+#line 725 "toke.l"
 {
 			    digest_type = SUDO_DIGEST_SHA256;
 			    BEGIN WANTDIGEST;
@@ -4448,7 +4453,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 68:
 YY_RULE_SETUP
-#line 727 "toke.l"
+#line 732 "toke.l"
 {
 			    digest_type = SUDO_DIGEST_SHA384;
 			    BEGIN WANTDIGEST;
@@ -4458,7 +4463,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 69:
 YY_RULE_SETUP
-#line 734 "toke.l"
+#line 739 "toke.l"
 {
 			    digest_type = SUDO_DIGEST_SHA512;
 			    BEGIN WANTDIGEST;
@@ -4468,7 +4473,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 70:
 YY_RULE_SETUP
-#line 741 "toke.l"
+#line 746 "toke.l"
 {
 			    BEGIN GOTEDIT;
 			    LEXTRACE("COMMAND ");
@@ -4478,7 +4483,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 71:
 YY_RULE_SETUP
-#line 748 "toke.l"
+#line 753 "toke.l"
 {
 				BEGIN prev_state;
 				if (!fill(sudoerstext, sudoersleng))
@@ -4489,7 +4494,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 72:
 YY_RULE_SETUP
-#line 756 "toke.l"
+#line 761 "toke.l"
 {
 			    /* directories can't have args... */
 			    if (sudoerstext[sudoersleng - 1] == '/') {
@@ -4506,7 +4511,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 73:
 YY_RULE_SETUP
-#line 770 "toke.l"
+#line 775 "toke.l"
 {
 			    if (sudoers_strict()) {
 				if (!sudo_regex_compile(NULL, sudoerstext,
@@ -4523,7 +4528,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 74:
 YY_RULE_SETUP
-#line 784 "toke.l"
+#line 789 "toke.l"
 {
 			    LEXTRACE("BEGINSTR ");
 			    sudoerslval.string = NULL;
@@ -4534,7 +4539,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 75:
 YY_RULE_SETUP
-#line 792 "toke.l"
+#line 797 "toke.l"
 {
 			    /* a word */
 			    if (!fill(sudoerstext, sudoersleng))
@@ -4546,7 +4551,7 @@ YY_RULE_SETUP
 
 case 76:
 YY_RULE_SETUP
-#line 801 "toke.l"
+#line 806 "toke.l"
 {
 			    /* include file/directory */
 			    if (!fill(sudoerstext, sudoersleng))
@@ -4558,7 +4563,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 77:
 YY_RULE_SETUP
-#line 810 "toke.l"
+#line 815 "toke.l"
 {
 			    LEXTRACE("BEGINSTR ");
 			    sudoerslval.string = NULL;
@@ -4569,7 +4574,7 @@ YY_RULE_SETUP
 
 case 78:
 YY_RULE_SETUP
-#line 818 "toke.l"
+#line 823 "toke.l"
 {
 			    LEXTRACE("( ");
 			    return '(';
@@ -4577,7 +4582,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 79:
 YY_RULE_SETUP
-#line 823 "toke.l"
+#line 828 "toke.l"
 {
 			    LEXTRACE(") ");
 			    return ')';
@@ -4585,7 +4590,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 80:
 YY_RULE_SETUP
-#line 828 "toke.l"
+#line 833 "toke.l"
 {
 			    LEXTRACE(", ");
 			    return ',';
@@ -4593,7 +4598,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 81:
 YY_RULE_SETUP
-#line 833 "toke.l"
+#line 838 "toke.l"
 {
 			    LEXTRACE("= ");
 			    return '=';
@@ -4601,7 +4606,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 82:
 YY_RULE_SETUP
-#line 838 "toke.l"
+#line 843 "toke.l"
 {
 			    LEXTRACE(": ");
 			    return ':';
@@ -4609,7 +4614,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 83:
 YY_RULE_SETUP
-#line 843 "toke.l"
+#line 848 "toke.l"
 {
 			    if (sudoersleng & 1) {
 				LEXTRACE("!");
@@ -4620,7 +4625,7 @@ YY_RULE_SETUP
 case 84:
 /* rule 84 can match eol */
 YY_RULE_SETUP
-#line 850 "toke.l"
+#line 855 "toke.l"
 {
 			    if (YY_START == INSTR) {
 				/* throw away old string */
@@ -4642,7 +4647,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 85:
 YY_RULE_SETUP
-#line 869 "toke.l"
+#line 874 "toke.l"
 {			/* throw away space/tabs */
 			    sawspace = true;	/* but remember for fill_args */
 			}
@@ -4650,7 +4655,7 @@ YY_RULE_SETUP
 case 86:
 /* rule 86 can match eol */
 YY_RULE_SETUP
-#line 873 "toke.l"
+#line 878 "toke.l"
 {
 			    sawspace = true;	/* remember for fill_args */
 			    sudolineno++;
@@ -4660,7 +4665,7 @@ YY_RULE_SETUP
 case 87:
 /* rule 87 can match eol */
 YY_RULE_SETUP
-#line 879 "toke.l"
+#line 884 "toke.l"
 {
 			    if (sudoerstext[sudoersleng - 1] == '\n') {
 				/* comment ending in a newline */
@@ -4678,7 +4683,7 @@ YY_RULE_SETUP
 	YY_BREAK
 case 88:
 YY_RULE_SETUP
-#line 894 "toke.l"
+#line 899 "toke.l"
 {
 			    LEXTRACE("NOMATCH ");
 			    return NOMATCH;
@@ -4695,7 +4700,7 @@ case YY_STATE_EOF(INSTR):
 case YY_STATE_EOF(WANTDIGEST):
 case YY_STATE_EOF(GOTINC):
 case YY_STATE_EOF(EXPECTPATH):
-#line 899 "toke.l"
+#line 904 "toke.l"
 {
 			    if (!pop_include())
 				yyterminate();
@@ -4703,10 +4708,10 @@ case YY_STATE_EOF(EXPECTPATH):
 	YY_BREAK
 case 89:
 YY_RULE_SETUP
-#line 904 "toke.l"
+#line 909 "toke.l"
 ECHO;
 	YY_BREAK
-#line 4709 "toke.c"
+#line 4714 "toke.c"
 
 	case YY_END_OF_BUFFER:
 		{
@@ -5675,7 +5680,7 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 904 "toke.l"
+#line 909 "toke.l"
 
 struct path_list {
     SLIST_ENTRY(path_list) entries;
