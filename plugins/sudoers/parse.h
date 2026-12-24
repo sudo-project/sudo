@@ -451,6 +451,7 @@ int parse_timeout(const char *timestr);
 
 /* gentime.c */
 time_t parse_gentime(const char *expstr);
+bool format_gentime(time_t t, char *buf, size_t bufsize);
 
 /* filedigest.c */
 unsigned char *sudo_filedigest(int fd, const char *file, unsigned int digest_type, size_t *digest_len);

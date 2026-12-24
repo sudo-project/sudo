@@ -232,24 +232,14 @@ display_cmndspec_long(const struct sudoers_parse_tree *parse_tree,
 	    sudo_lbuf_append(lbuf, "    Timeout: %s\n", numbuf);
 	}
 	if (cs->notbefore != UNSPEC) {
-	    char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	    struct tm gmt;
-	    size_t len;
-	    if (gmtime_r(&cs->notbefore, &gmt) != NULL) {
-		len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		    sudo_lbuf_append(lbuf, "    NotBefore: %s\n", buf);
-	    }
+	    char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	    if (format_gentime(cs->notbefore, buf, sizeof(buf)))
+		sudo_lbuf_append(lbuf, "    NotBefore: %s\n", buf);
 	}
 	if (cs->notafter != UNSPEC) {
-	    char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	    struct tm gmt;
-	    size_t len;
-	    if (gmtime_r(&cs->notafter, &gmt) != NULL) {
-		len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-		if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		    sudo_lbuf_append(lbuf, "    NotAfter: %s\n", buf);
-	    }
+	    char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	    if (format_gentime(cs->notafter, buf, sizeof(buf)))
+		sudo_lbuf_append(lbuf, "    NotAfter: %s\n", buf);
 	}
 	sudo_lbuf_append(lbuf, "%s", _("    Commands:\n"));
     }

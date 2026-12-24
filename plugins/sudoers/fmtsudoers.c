@@ -330,22 +330,14 @@ sudoers_format_cmndspec(struct sudo_lbuf *lbuf,
 	sudo_lbuf_append(lbuf, "TIMEOUT=%s ", numbuf);
     }
     if (cs->notbefore != UNSPEC && FIELD_CHANGED(prev_cs, cs, notbefore)) {
-	char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	struct tm gmt;
-	if (gmtime_r(&cs->notbefore, &gmt) != NULL) {
-	    size_t len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		sudo_lbuf_append(lbuf, "NOTBEFORE=%s ", buf);
-	}
+	char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	if (format_gentime(cs->notbefore, buf, sizeof(buf)))
+	    sudo_lbuf_append(lbuf, "NOTBEFORE=%s ", buf);
     }
     if (cs->notafter != UNSPEC && FIELD_CHANGED(prev_cs, cs, notafter)) {
-	char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	struct tm gmt;
-	if (gmtime_r(&cs->notafter, &gmt) != NULL) {
-	    size_t len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		sudo_lbuf_append(lbuf, "NOTAFTER=%s ", buf);
-	}
+	char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	if (format_gentime(cs->notafter, buf, sizeof(buf)))
+	    sudo_lbuf_append(lbuf, "NOTAFTER=%s ", buf);
     }
     if (TAG_CHANGED(prev_cs, cs, tags, setenv))
 	sudo_lbuf_append(lbuf, tags.setenv ? "SETENV: " : "NOSETENV: ");
