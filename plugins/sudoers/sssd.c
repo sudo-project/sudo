@@ -39,6 +39,11 @@
 #include <sudo_ldap.h>
 #include <sudo_dso.h>
 
+/*
+ * The SSS_STATUS_UNAVAIL enum value is not directly available to us.
+ */
+#define SUDO_SSS_STATUS_UNAVAIL	1
+
 /* SSSD <--> SUDO interface - do not change */
 struct sss_sudo_attr {
     char *name;
@@ -738,7 +743,7 @@ sudo_sss_getdefs(struct sudoers_context *ctx, const struct sudo_nss *nss)
     struct sudo_sss_handle *handle = nss->handle;
     struct sss_sudo_result *sss_result = NULL;
     static bool cached;
-    uint32_t sss_error;
+    uint32_t sss_error = 0;
     unsigned int i;
     int rc;
     debug_decl(sudo_sss_getdefs, SUDOERS_DEBUG_SSSD);
@@ -758,6 +763,15 @@ sudo_sss_getdefs(struct sudoers_context *ctx, const struct sudo_nss *nss)
     /* NOTE: these are global defaults, user-ID and name are not used. */
     rc = handle->fn_send_recv_defaults(ctx->user.pw->pw_uid,
 	ctx->user.pw->pw_name, &sss_error, &handle->domainname, &sss_result);
+    if (rc == SUDO_SSS_STATUS_UNAVAIL && sss_error != 0) {
+	/*
+	 * In SSSD commit 8f58e22ac56e, the return value was changed
+	 * from errno to SSS_STATUS_UNAVAIL (1, which is also EPERM).
+	 * The errno value is now stored in sss_error instead.
+	 * Work around this bug in libsss-sudo.
+	 */
+	rc = sss_error;
+    }
     switch (rc) {
     case 0:
 	break;

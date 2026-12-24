@@ -1385,7 +1385,8 @@ match_expr(struct search_node_list *head, struct eventlog *evlog, bool last_matc
 	res = false;
 	switch (sn->type) {
 	case ST_EXPR:
-	    res = match_expr(&sn->u.expr, evlog, matched);
+	    /* Evaluate the sub-expression on its own, like the top level. */
+	    res = match_expr(&sn->u.expr, evlog, true);
 	    break;
 	case ST_CWD:
 	    if (evlog->cwd != NULL)
