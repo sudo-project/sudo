@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #ifdef HAVE_STRINGS_H
 # include <strings.h>
 #endif /* HAVE_STRINGS_H */
@@ -791,8 +792,9 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	} else if (strcasecmp(name, "sudoOrder") == 0) {
 	    char *ep;
 	    role->order = strtod(attr, &ep);
-	    if (ep == attr || *ep != '\0') {
+	    if (ep == attr || *ep != '\0' || !isfinite(role->order)) {
 		sudo_warnx(U_("invalid sudoOrder attribute: %s"), attr);
+		role->order = 0.0;
 		errors++;
 	    }
 	} else if (strcasecmp(name, "sudoNotBefore") == 0) {

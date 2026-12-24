@@ -35,6 +35,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <math.h>
 #include <pwd.h>
 #include <grp.h>
 #ifdef HAVE_LBER_H
@@ -1772,7 +1773,7 @@ sudo_ldap_result_add_entry(struct ldap_result *lres, LDAPMessage *entry)
 		/* Get the value of this attribute, 0 if not present. */
 		DPRINTF2("order attribute raw: %s", (*bv)->bv_val);
 		order = strtod((*bv)->bv_val, &ep);
-		if (ep == (*bv)->bv_val || *ep != '\0') {
+		if (ep == (*bv)->bv_val || *ep != '\0' || !isfinite(order)) {
 		    sudo_warnx(U_("invalid sudoOrder attribute: %s"),
 			(*bv)->bv_val);
 		    order = 0.0;
