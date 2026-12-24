@@ -112,6 +112,32 @@ sudoers_format_name(struct sudo_lbuf *lbuf, const char *name, int type)
     debug_return;
 }
 
+/*
+ * Format command line arguments, escaping special characters.
+ * An escaped glob(7) character is stored with the backslash.
+ */
+static void
+sudoers_format_args(struct sudo_lbuf *lbuf, const char *args)
+{
+    char buf[3];
+    debug_decl(sudoers_format_args, SUDOERS_DEBUG_UTIL);
+
+    for (; *args != '\0'; args++) {
+	size_t len = 0;
+	if (args[0] == '\\' && args[1] != '\0' &&
+		strchr("*?[]!^", args[1]) != NULL) {
+	    buf[len++] = *args++;
+	} else if (strchr(SUDOERS_QUOTED_ARG, *args) != NULL) {
+	    buf[len++] = '\\';
+	}
+	buf[len++] = *args;
+	buf[len] = '\0';
+	sudo_lbuf_append(lbuf, "%s", buf);
+    }
+
+    debug_return;
+}
+
 static bool
 sudoers_format_member_int(struct sudo_lbuf *lbuf,
     const struct sudoers_parse_tree *parse_tree, const char *name, int type,
@@ -158,8 +184,7 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 		    /* No additional quoting of characters inside a regex. */
 		    sudo_lbuf_append(lbuf, "%s", c->args);
 		} else {
-		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED_ARG, "%s",
-			c->args);
+		    sudoers_format_args(lbuf, c->args);
 		}
 	    }
 	    break;
