@@ -194,6 +194,16 @@ display_cmndspec_long(const struct sudoers_parse_tree *parse_tree,
 	    sudo_lbuf_append(lbuf, "%slog_input, ", cs->tags.log_input ? "" : "!");
 	if (TAG_SET(cs->tags.log_output))
 	    sudo_lbuf_append(lbuf, "%slog_output, ", cs->tags.log_output ? "" : "!");
+	if (TAG_SET(cs->tags.send_mail)) {
+	    if (cs->tags.send_mail) {
+		sudo_lbuf_append(lbuf, "mail_all_cmnds, ");
+	    } else {
+		sudo_lbuf_append(lbuf,
+		    "!mail_all_cmnds, !mail_always, !mail_no_perms, ");
+	    }
+	}
+	if (TAG_SET(cs->tags.follow))
+	    sudo_lbuf_append(lbuf, "%ssudoedit_follow, ", cs->tags.follow ? "" : "!");
 	if (lbuf->buf[lbuf->len - 2] == ',') {
 	    lbuf->len -= 2;	/* remove trailing ", " */
 	    sudo_lbuf_append(lbuf, "\n");
