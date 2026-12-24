@@ -663,7 +663,7 @@ sudo_mkgrent(const char *group, gid_t gid, ...)
     size_t nmem, nsize, total;
     char *cp, *mem;
     va_list ap;
-    unsigned int i;
+    unsigned int i, j;
     debug_decl(sudo_mkgrent, SUDOERS_DEBUG_NSS);
 
     if (grcache_bygid == NULL)
@@ -706,14 +706,14 @@ sudo_mkgrent(const char *group, gid_t gid, ...)
 	gr->gr_mem = (char **)cp;
 	cp += sizeof(char *) * nmem;
 	va_start(ap, gid);
-	for (nmem = 0; (mem = va_arg(ap, char *)) != NULL; nmem++) {
+	for (j = 0; (mem = va_arg(ap, char *)) != NULL; j++) {
 	    size_t len = strlen(mem) + 1;
 	    memcpy(cp, mem, len);
-	    gr->gr_mem[nmem] = cp;
+	    gr->gr_mem[j] = cp;
 	    cp += len;
 	}
 	va_end(ap);
-	gr->gr_mem[nmem] = NULL;
+	gr->gr_mem[j] = NULL;
 	gr->gr_name = cp;
 	memcpy(gr->gr_name, group, nsize);
 
