@@ -91,14 +91,14 @@ STAILQ_HEAD(ldap_search_list, ldap_search_result);
 
 /*
  * The ldap_entry_wrapper structure is used to implement sorted result entries.
- * A double is used for the order to allow for insertion of new entries
+ * A long double is used for the order to allow for insertion of new entries
  * without having to renumber everything.
  * Note: there is no standard floating point type in LDAP.
  *       As a result, some LDAP servers will only allow an integer.
  */
 struct ldap_entry_wrapper {
     LDAPMessage	*entry;
-    double order;
+    long double order;
 };
 
 /*
@@ -1756,7 +1756,7 @@ sudo_ldap_result_add_entry(struct ldap_result *lres, LDAPMessage *entry)
 {
     struct ldap_search_result *last;
     struct berval **bv;
-    double order = 0.0;
+    long double order = 0.0;
     char *ep;
     int rc;
     debug_decl(sudo_ldap_result_add_entry, SUDOERS_DEBUG_LDAP);
@@ -1772,13 +1772,13 @@ sudo_ldap_result_add_entry(struct ldap_result *lres, LDAPMessage *entry)
 	    if (ldap_count_values_len(bv) > 0) {
 		/* Get the value of this attribute, 0 if not present. */
 		DPRINTF2("order attribute raw: %s", (*bv)->bv_val);
-		order = strtod((*bv)->bv_val, &ep);
+		order = strtold((*bv)->bv_val, &ep);
 		if (ep == (*bv)->bv_val || *ep != '\0') {
 		    sudo_warnx(U_("invalid sudoOrder attribute: %s"),
 			(*bv)->bv_val);
 		    order = 0.0;
 		}
-		DPRINTF2("order attribute: %f", order);
+		DPRINTF2("order attribute: %Lf", order);
 	    }
 	    ldap_value_free_len(bv);
 	}

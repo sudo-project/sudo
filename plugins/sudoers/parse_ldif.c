@@ -37,7 +37,7 @@ struct sudo_role {
     char *cn;
     char *notbefore;
     char *notafter;
-    double order;
+    long double order;
     struct sudoers_str_list *cmnds;
     struct sudoers_str_list *hosts;
     struct sudoers_str_list *users;
@@ -784,7 +784,7 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 		goto oom;
 	} else if (strcasecmp(name, "sudoOrder") == 0) {
 	    char *ep;
-	    role->order = strtod(attr, &ep);
+	    role->order = strtold(attr, &ep);
 	    if (ep == attr || *ep != '\0') {
 		sudo_warnx(U_("invalid sudoOrder attribute: %s"), attr);
 		errors++;
