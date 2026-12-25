@@ -2230,6 +2230,11 @@ case "$host" in
 		# Undocumented API that dynamically allocates the groups.
 		AC_CHECK_FUNCS([getgrouplist_2], [AC_CHECK_DECLS([getgrouplist_2])])
 
+		# XCode may include functions are are not supported by the
+		# the deployment target.  Make this an error so we don't
+		# attempt to compile in functions that cannot be used.
+		AX_CHECK_COMPILE_FLAG([-Werror=partial-availability], [AX_APPEND_FLAG([-Werror=partial-availability], [CFLAGS])])
+
 		# We use proc_pidinfo() to emulate closefrom() on macOS.
 		AC_CHECK_HEADERS([libproc.h], [AC_CHECK_FUNCS([proc_pidinfo])])
 
