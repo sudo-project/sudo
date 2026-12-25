@@ -579,7 +579,8 @@ sudo_netgroup_lookup_nested(struct sudoers_context *ctx, LDAP *ld, char *base,
 	rc = ldap_search_ext_s(ld, base, LDAP_SCOPE_SUBTREE, filt,
 	    NULL, 0, NULL, NULL, timeout, 0, &result);
 	free(filt);
-	if (rc == LDAP_SUCCESS) {
+	switch (rc) {
+	case LDAP_SUCCESS:
 	    LDAP_FOREACH(entry, ld, result) {
 		struct berval **bv;
 
@@ -613,6 +614,14 @@ sudo_netgroup_lookup_nested(struct sudoers_context *ctx, LDAP *ld, char *base,
 		    ldap_value_free_len(bv);
 		}
 	    }
+	    break;
+	case LDAP_NO_RESULTS_RETURNED:
+	case LDAP_NO_SUCH_OBJECT:
+	    DPRINTF1("no netgroups found in %s: %s", base, ldap_err2string(rc));
+	    break;
+	default:
+	    DPRINTF1("netgroups lookup error in %s: %s", base, ldap_err2string(rc));
+	    goto bad;
 	}
 	ldap_msgfree(result);
 
@@ -623,6 +632,7 @@ sudo_netgroup_lookup_nested(struct sudoers_context *ctx, LDAP *ld, char *base,
     debug_return_bool(true);
 oom:
     sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
+bad:
     ldap_msgfree(result);
     debug_return_bool(false);
 overflow:
@@ -735,11 +745,21 @@ sudo_netgroup_lookup(struct sudoers_context *ctx, LDAP *ld, struct passwd *pw,
 	DPRINTF1("searching from netgroup_base '%s'", base->val);
 	rc = ldap_search_ext_s(ld, base->val, LDAP_SCOPE_SUBTREE, filt,
 	    NULL, 0, NULL, NULL, tvp, 0, &result);
-	if (rc != LDAP_SUCCESS) {
-	    DPRINTF1("ldap netgroup search failed: %s", ldap_err2string(rc));
+	switch (rc) {
+	case LDAP_SUCCESS:
+	    /* found */
+	    break;
+	case LDAP_NO_RESULTS_RETURNED:
+	case LDAP_NO_SUCH_OBJECT:
+	    DPRINTF1("no netgroup results for %s: %s", base->val,
+		ldap_err2string(rc));
 	    ldap_msgfree(result);
 	    result = NULL;
 	    continue;
+	default:
+	    DPRINTF1("ldap netgroup search failed for %s: %s", base->val,
+		ldap_err2string(rc));
+	    goto done;
 	}
 
 	old_tail = STAILQ_LAST(netgroups, ldap_netgroup, entries);
@@ -1703,7 +1723,23 @@ sudo_ldap_getdefs(struct sudoers_context *ctx, const struct sudo_nss *nss)
 	result = NULL;
 	rc = ldap_search_ext_s(ld, base->val, LDAP_SCOPE_SUBTREE,
 	    filt, NULL, 0, NULL, NULL, tvp, 0, &result);
-	if (rc == LDAP_SUCCESS && (entry = ldap_first_entry(ld, result))) {
+	switch (rc) {
+	case LDAP_SUCCESS:
+	    /* found */
+	    break;
+	case LDAP_NO_RESULTS_RETURNED:
+	case LDAP_NO_SUCH_OBJECT:
+	    DPRINTF1("no ldap global options for %s: %s", base->val,
+		ldap_err2string(rc));
+	    continue;
+	default:
+	    DPRINTF1("ldap global options search failed for %s: %s",
+		base->val, ldap_err2string(rc));
+	    goto done;
+	}
+
+	entry = ldap_first_entry(ld, result);
+	if (entry != NULL) {
 	    DPRINTF1("found:%s", ldap_get_dn(ld, entry));
 	    if (!sudo_ldap_parse_options(ld, entry, &handle->parse_tree.defaults))
 		goto done;
@@ -1862,10 +1898,19 @@ sudo_ldap_result_get(struct sudoers_context *ctx, const struct sudo_nss *nss,
 		result = NULL;
 		rc = ldap_search_ext_s(ld, base->val, LDAP_SCOPE_SUBTREE, filt,
 		    NULL, 0, NULL, NULL, tvp, 0, &result);
-		if (rc != LDAP_SUCCESS) {
-		    DPRINTF1("ldap search pass %d failed: %s", pass + 1,
+		switch (rc) {
+		case LDAP_SUCCESS:
+		    /* found */
+		    break;
+		case LDAP_NO_RESULTS_RETURNED:
+		case LDAP_NO_SUCH_OBJECT:
+		    DPRINTF1("ldap search pass %d no results: %s", pass + 1,
 			ldap_err2string(rc));
 		    continue;
+		default:
+		    DPRINTF1("ldap search pass %d failed: %s", pass + 1,
+			ldap_err2string(rc));
+		    goto bad;
 		}
 
 		/* Add the search result to list of search results. */
@@ -1907,6 +1952,7 @@ sudo_ldap_result_get(struct sudoers_context *ctx, const struct sudo_nss *nss,
     debug_return_ptr(lres);
 oom:
     sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
+bad:
     free(filt);
     free(filt_neg);
     sudo_ldap_result_free(lres);
