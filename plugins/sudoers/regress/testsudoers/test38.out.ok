@@ -1,0 +1,15 @@
+Testing CHROOT=/:
+sudoers:1:19: "CHROOT" is deprecated
+Command allowed
+Testing CHROOT=*:
+sudoers:1:19: "CHROOT" is deprecated
+Command allowed
+Testing CHROOT=~bin:
+sudoers:1:19: "CHROOT" is deprecated
+Command allowed
+Testing runchroot=~bin:
+Command allowed
+Testing CHROOT=~nosuchuser with a negated command:
+sudoers:1:24: "CHROOT" is deprecated
+testsudoers: unknown user nosuchuser
+Command denied

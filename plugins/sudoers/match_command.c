@@ -38,6 +38,7 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <pwd.h>
 #ifdef HAVE_FNMATCH
 # include <fnmatch.h>
 #else
@@ -851,9 +852,24 @@ command_matches(struct sudoers_context *ctx, const char *sudoers_cmnd,
     const struct command_digest_list *digests)
 {
     char *saved_user_cmnd = NULL;
+    char *expanded_runchroot = NULL;
     struct stat saved_user_stat;
     int ret = DENY;
     debug_decl(command_matches, SUDOERS_DEBUG_MATCH);
+
+    /*
+     * Expand a leading ~ before matching.  If that fails the path is used
+     * as-is so a negated command still matches, it is rejected later on.
+     */
+    if (runchroot != NULL && runchroot[0] == '~' && ctx->runas.pw != NULL) {
+	expanded_runchroot = strdup(runchroot);
+	if (expanded_runchroot == NULL) {
+	    sudo_warnx(U_("%s: %s"), __func__,
+		U_("unable to allocate memory"));
+	} else if (expand_tilde(&expanded_runchroot, ctx->runas.pw->pw_name)) {
+	    runchroot = expanded_runchroot;
+	}
+    }
 
     if (ctx->runas.chroot != NULL) {
 	if (runchroot != NULL && strcmp(runchroot, "*") != 0 &&
@@ -865,11 +881,18 @@ command_matches(struct sudoers_context *ctx, const char *sudoers_cmnd,
 	runchroot = ctx->runas.chroot;
     } else if (runchroot == NULL) {
 	/* No rule-specific runchroot, use global (cmnd_stat already set). */
-	if (def_runchroot != NULL && strcmp(def_runchroot, "*") != '\0')
+	if (def_runchroot != NULL && strcmp(def_runchroot, "*") != '\0') {
+	    if (def_runchroot[0] == '~' && ctx->runas.pw != NULL)
+		(void)expand_tilde(&def_runchroot, ctx->runas.pw->pw_name);
 	    runchroot = def_runchroot;
+	}
     } else {
 	/* Rule-specific runchroot, must reset cmnd and cmnd_stat. */
 	int status;
+
+	/* "*" lets the user specify the root directory, but they did not. */
+	if (strcmp(runchroot, "*") == 0)
+	    runchroot = NULL;
 
 	/* Save old ctx->user.cmnd first, set_cmnd_path() will free it. */
 	saved_user_cmnd = ctx->user.cmnd;
@@ -955,5 +978,6 @@ done:
 	sudoers_args ? " " : "", sudoers_args ? sudoers_args : "",
 	runchroot ? ", chroot " : "", runchroot ? runchroot : "",
 	ret == ALLOW ? "ALLOW" : "DENY");
+    free(expanded_runchroot);
     debug_return_int(ret);
 }

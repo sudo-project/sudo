@@ -1,0 +1,74 @@
+Testing a user named like a digest type:
+
+Parses OK
+
+Entries for user root:
+
+ALL = ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Testing IPv6 addresses:
+
+Parses OK
+
+Entries for user root:
+
+ALL = ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Testing DOS line endings:
+
+Parses OK
+
+Entries for user root:
+
+ALL = /bin/ls
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Testing a comment:
+
+Parses OK
+
+Entries for user root:
+
+ALL = ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Testing a quoted include file with an escape:
+
+testsudoers: unable to open nohost.nonexistent: No such file or directory
+
+Entries for user root:
+
+ALL = ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Parse error

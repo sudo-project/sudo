@@ -100,6 +100,85 @@ check_alias(struct sudoers_parse_tree *parse_tree,
 }
 
 /*
+ * Closure to pass the check_alias() arguments through alias_apply().
+ */
+struct check_alias_closure {
+    struct alias_warned_list *warned;
+    int errors;
+    bool strict;
+    bool quiet;
+};
+
+/*
+ * Check for undefined aliases in an alias definition, used or not.
+ * Only direct members are checked since all definitions are visited.
+ */
+static int
+check_alias_def(struct sudoers_parse_tree *parse_tree, struct alias *a,
+    void *v)
+{
+    struct check_alias_closure *closure = v;
+    struct member *m;
+    debug_decl(check_alias_def, SUDOERS_DEBUG_ALIAS);
+
+    TAILQ_FOREACH(m, &a->members, entries) {
+	struct alias *member_alias;
+
+	if (m->type != ALIAS || alias_warned(closure->warned, m->name))
+	    continue;
+	member_alias = alias_get(parse_tree, m->name, a->type);
+	if (member_alias != NULL) {
+	    alias_put(member_alias);
+	} else {
+	    closure->errors += check_alias(parse_tree, closure->warned,
+		m->name, a->type, a->file, a->line, a->column,
+		closure->strict, closure->quiet);
+	}
+    }
+
+    debug_return_int(0);
+}
+
+/*
+ * Check the aliases a Defaults entry is bound to.
+ */
+static int
+check_defaults_binding(struct sudoers_parse_tree *parse_tree,
+    struct alias_warned_list *warned, struct defaults *d, bool strict,
+    bool quiet)
+{
+    struct member *m;
+    int errors = 0;
+    short type;
+    debug_decl(check_defaults_binding, SUDOERS_DEBUG_ALIAS);
+
+    switch (d->type) {
+    case DEFAULTS_HOST:
+	type = HOSTALIAS;
+	break;
+    case DEFAULTS_USER:
+	type = USERALIAS;
+	break;
+    case DEFAULTS_RUNAS:
+	type = RUNASALIAS;
+	break;
+    case DEFAULTS_CMND:
+	type = CMNDALIAS;
+	break;
+    default:
+	debug_return_int(0);
+    }
+    TAILQ_FOREACH(m, &d->binding->members, entries) {
+	if (m->type == ALIAS) {
+	    errors += check_alias(parse_tree, warned, m->name, type,
+		d->file, d->line, d->column, strict, quiet);
+	}
+    }
+
+    debug_return_int(errors);
+}
+
+/*
  * Iterate through the sudoers datastructures looking for undefined
  * aliases or unused aliases.
  * In strict mode, returns the number of errors, else 0.
@@ -111,7 +190,9 @@ check_aliases(struct sudoers_parse_tree *parse_tree, bool strict, bool quiet,
     struct alias_warned_list warned = SLIST_HEAD_INITIALIZER(warned);
     struct rbtree *used_aliases;
     struct alias_warned *w;
+    struct check_alias_closure closure = { &warned, 0, strict, quiet };
     struct cmndspec *cs;
+    struct defaults *d;
     struct member *m;
     struct privilege *priv;
     struct userspec *us;
@@ -163,6 +244,12 @@ check_aliases(struct sudoers_parse_tree *parse_tree, bool strict, bool quiet,
 	    }
 	}
     }
+    TAILQ_FOREACH(d, &parse_tree->defaults, entries) {
+	errors += check_defaults_binding(parse_tree, &warned, d, strict, quiet);
+    }
+    if (!alias_apply(parse_tree, check_alias_def, &closure))
+	errors++;
+    errors += closure.errors;
     while ((w = SLIST_FIRST(&warned)) != NULL) {
 	SLIST_REMOVE_HEAD(&warned, entries);
 	free(w);

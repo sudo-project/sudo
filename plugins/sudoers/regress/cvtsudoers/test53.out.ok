@@ -1,0 +1,1 @@
+root ALL = PRIVS="a\"b" LIMITPRIVS="c\"d" ALL
