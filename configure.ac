@@ -2055,6 +2055,9 @@ case "$host" in
 		# We call getrandom via syscall(3) in case it is not in libc
 		AC_CHECK_HEADERS([linux/random.h sys/syscall.h])
 
+		# sudo_logsrvd uses Landlock to restrict itself.
+		AC_CHECK_HEADERS([linux/landlock.h])
+
 		# Only use our replacement functions when not fuzzing,
 		# they may skew the coverage reports.
 		AS_IF([test X"$enable_fuzzer" = X"no"], [

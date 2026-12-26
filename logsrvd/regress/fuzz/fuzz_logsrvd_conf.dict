@@ -1,6 +1,7 @@
 "[server]"
 "listen_address"
 "pid_file"
+"sandbox"
 "tcp_keepalive"
 "timeout"
 "tls_verify"

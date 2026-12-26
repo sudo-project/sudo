@@ -2366,6 +2366,10 @@ main(int argc, char *argv[])
     daemonize(nofork);
     signal(SIGPIPE, SIG_IGN);
 
+    /* Everything after this point may process data from a client. */
+    if (!logsrvd_sandbox(nofork))
+	sudo_warnx("%s", U_("unable to enable the sandbox"));
+
     sudo_ev_dispatch(evbase);
     if (!nofork && logsrvd_conf_pid_file() != NULL)
 	unlink(logsrvd_conf_pid_file());

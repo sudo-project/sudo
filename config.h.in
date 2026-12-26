@@ -593,6 +593,9 @@
 /* Define to 1 if you have the <linux/close_range.h> header file. */
 #undef HAVE_LINUX_CLOSE_RANGE_H
 
+/* Define to 1 if you have the <linux/landlock.h> header file. */
+#undef HAVE_LINUX_LANDLOCK_H
+
 /* Define to 1 if you have the <linux/random.h> header file. */
 #undef HAVE_LINUX_RANDOM_H
 
