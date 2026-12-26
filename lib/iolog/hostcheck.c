@@ -42,7 +42,7 @@
 #endif
 
 #if !defined(HAVE_ASN1_STRING_GET0_DATA) && !defined(HAVE_WOLFSSL)
-# define ASN1_STRING_get0_data(x)	ASN1_STRING_data(x)
+# define ASN1_STRING_get0_data(x)	ASN1_STRING_data((ASN1_STRING *)x)
 #endif /* !HAVE_ASN1_STRING_GET0_DATA && !HAVE_WOLFSSL */
 
 /**
@@ -63,7 +63,7 @@
  *          MalformedCertificate
  */
 static HostnameValidationResult
-validate_name(const char *hostname, ASN1_STRING *certname_asn1)
+validate_name(const char *hostname, const ASN1_STRING *certname_asn1)
 {
     const char *certname_s = (const char *)ASN1_STRING_get0_data(certname_asn1);
     size_t certname_len = (size_t)ASN1_STRING_length(certname_asn1);
@@ -121,8 +121,7 @@ validate_name(const char *hostname, ASN1_STRING *certname_asn1)
 static HostnameValidationResult
 matches_common_name(const char *hostname, X509 *cert)
 {
-    X509_NAME_ENTRY *common_name_entry = NULL;
-    ASN1_STRING *common_name_asn1 = NULL;
+    const ASN1_STRING *common_name_asn1 = NULL;
     int common_name_loc;
     debug_decl(matches_common_name, SUDO_DEBUG_UTIL);
 
@@ -137,15 +136,10 @@ matches_common_name(const char *hostname, X509 *cert)
 	debug_return_int(Error);
     }
 
-    /* Extract the CN field */
-    common_name_entry = X509_NAME_get_entry(X509_get_subject_name(cert),
-	common_name_loc);
-    if (common_name_entry == NULL) {
-	debug_return_int(Error);
-    }
-
     /* Compare expected hostname with the CN */
-    common_name_asn1 = X509_NAME_ENTRY_get_data(common_name_entry);
+    common_name_asn1 =
+	X509_NAME_ENTRY_get_data(X509_NAME_get_entry(
+	X509_get_subject_name(cert), common_name_loc));
     if (common_name_asn1 == NULL) {
 	debug_return_int(Error);
     }			
