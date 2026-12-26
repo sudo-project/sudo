@@ -30,6 +30,21 @@
 #include <sudo_lbuf.h>
 #include <gram.h>
 
+/*
+ * Display the default runas user, quoted like a user listed in sudoers.
+ */
+static void
+display_runas_default(struct sudo_lbuf *lbuf,
+    const struct sudoers_parse_tree *parse_tree)
+{
+    struct member m = { .name = def_runas_default, .type = WORD };
+    debug_decl(display_runas_default, SUDOERS_DEBUG_PARSER);
+
+    sudoers_format_member(lbuf, parse_tree, &m, NULL, UNSPEC);
+
+    debug_return;
+}
+
 static int
 display_priv_short(const struct sudoers_parse_tree *parse_tree,
     const struct passwd *pw, const struct userspec *us, struct sudo_lbuf *lbuf)
@@ -64,7 +79,7 @@ display_priv_short(const struct sudoers_parse_tree *parse_tree,
 			    RUNASALIAS);
 		    }
 		} else if (cs->runasgrouplist == NULL) {
-		    sudo_lbuf_append(lbuf, "%s", def_runas_default);
+		    display_runas_default(lbuf, parse_tree);
 		} else {
 		    sudo_lbuf_append(lbuf, "%s", pw->pw_name);
 		}
@@ -161,7 +176,7 @@ display_cmndspec_long(const struct sudoers_parse_tree *parse_tree,
 		    RUNASALIAS);
 	    }
 	} else if (cs->runasgrouplist == NULL) {
-	    sudo_lbuf_append(lbuf, "%s", def_runas_default);
+	    display_runas_default(lbuf, parse_tree);
 	} else {
 	    sudo_lbuf_append(lbuf, "%s", pw->pw_name);
 	}
