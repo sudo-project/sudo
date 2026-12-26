@@ -485,8 +485,11 @@ schedule_error_message(const char *errstr, struct connection_closure *closure)
      */
     sudo_ev_del(closure->evbase, closure->read_ev);
     if (closure->relay_closure != NULL) {
-	sudo_ev_del(closure->evbase, closure->relay_closure->read_ev);
-	sudo_ev_del(closure->evbase, closure->relay_closure->write_ev);
+	/* Relay events are not allocated until the relay is connected. */
+	if (closure->relay_closure->read_ev != NULL)
+	    sudo_ev_del(closure->evbase, closure->relay_closure->read_ev);
+	if (closure->relay_closure->write_ev != NULL)
+	    sudo_ev_del(closure->evbase, closure->relay_closure->write_ev);
     }
 
     if (errstr == NULL || closure->error || closure->write_ev == NULL)
