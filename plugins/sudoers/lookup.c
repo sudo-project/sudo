@@ -400,7 +400,8 @@ apply_cmndspec(struct sudoers_context *ctx, struct cmndspec *cs)
 	    sudo_debug_printf(SUDO_DEBUG_INFO|SUDO_DEBUG_LINENO,
 		"ctx->runas.limitprivs -> %s", ctx->runas.limitprivs);
 	}
-	if (cs->timeout > 0) {
+	if (cs->timeout != UNSPEC) {
+	    /* A timeout of 0 overrides the default. */
 	    def_command_timeout = cs->timeout;
 	    sudo_debug_printf(SUDO_DEBUG_INFO|SUDO_DEBUG_LINENO,
 		"def_command_timeout -> %d", def_command_timeout);
