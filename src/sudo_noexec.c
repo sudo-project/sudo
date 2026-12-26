@@ -207,6 +207,11 @@ INTERPOSE(wordexp)
  */
 #if defined(HAVE_DECL_SECCOMP_MODE_FILTER) && HAVE_DECL_SECCOMP_MODE_FILTER
 
+/* SECCOMP_RET_KILL_PROCESS was added in Linux 4.14. */
+#ifndef SECCOMP_RET_KILL_PROCESS
+# define SECCOMP_RET_KILL_PROCESS SECCOMP_RET_KILL
+#endif
+
 /* Older systems may not support execveat(2). */
 #ifndef __NR_execveat
 # define __NR_execveat -1
