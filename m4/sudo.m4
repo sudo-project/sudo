@@ -716,3 +716,23 @@ AC_DEFUN([SUDO_DEFINE_PATH], [
     IFS=$as_save_IFS
     SUDO_DEFINE_UNQUOTED($2, "${_sudo_define_path_res}")
 ])
+
+dnl
+dnl SUDO_REPLACE_FUNC(func, includes, run-if-found, symbols)
+dnl
+AC_DEFUN([SUDO_REPLACE_FUNC], [
+    # Check for function and its declaration
+    _AH_CHECK_FUNC([$1])
+    AC_CHECK_FUNC([$1], [
+	AC_CHECK_DECL([$1], [
+	    AC_DEFINE_UNQUOTED(AS_TR_CPP(HAVE_$1), [1])
+	], [], [$2])
+    ])
+    if test X"$ac_cv_have_decl_$1" != X"yes"; then
+	AC_LIBOBJ($1)
+	$3
+	if test -n "$4"; then
+	    SUDO_APPEND_COMPAT_EXP($4)
+	fi
+    fi])
+])

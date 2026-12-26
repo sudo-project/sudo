@@ -24634,26 +24634,39 @@ fi
 
 done
 
-  for ac_func in utimensat
-do :
-  ac_fn_c_check_func "$LINENO" "utimensat" "ac_cv_func_utimensat"
+# Replacement functions for systems implementing older versions of POSIX.
+# We use AC_CHECK_DECL in conjunction with AC_CHECK_FUNCS to make
+# sure we don't try to use a system call that has a libc stub but
+# is not actually usable on this version of the system.
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "utimensat" "ac_cv_func_utimensat"
 if test "x$ac_cv_func_utimensat" = xyes
 then :
-  printf "%s\n" "#define HAVE_UTIMENSAT 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" utimens.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS utimens.$ac_objext"
+	ac_fn_check_decl "$LINENO" "utimensat" "ac_cv_have_decl_utimensat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_utimensat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_UTIMENSAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_utimensat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" utimensat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS utimensat.$ac_objext"
  ;;
 esac
 
-
-    for _sym in sudo_utimensat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
 
     ac_fn_c_check_func "$LINENO" "utimes" "ac_cv_func_utimes"
 if test "x$ac_cv_func_utimes" = xyes
@@ -24662,32 +24675,46 @@ then :
 
 fi
 
- ;;
-esac
-fi
 
-done
+	if test -n "sudo_utimensat"; then
 
-  for ac_func in futimens
-do :
-  ac_fn_c_check_func "$LINENO" "futimens" "ac_cv_func_futimens"
-if test "x$ac_cv_func_futimens" = xyes
-then :
-  printf "%s\n" "#define HAVE_FUTIMENS 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" utimens.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS utimens.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_futimens; do
+    for _sym in sudo_utimensat; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "futimens" "ac_cv_func_futimens"
+if test "x$ac_cv_func_futimens" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "futimens" "ac_cv_have_decl_futimens" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_futimens" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_FUTIMENS 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_futimens" != X"yes"; then
+	case " $LIBOBJS " in
+  *" futimens.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS futimens.$ac_objext"
+ ;;
+esac
+
 
 
   for ac_func in futimes futimesat futime
@@ -24703,32 +24730,42 @@ _ACEOF
 fi
 
 done
- ;;
-esac
-fi
 
-done
+	if test -n "sudo_futimens"; then
 
-  for ac_func in explicit_bzero
-do :
-  ac_fn_c_check_func "$LINENO" "explicit_bzero" "ac_cv_func_explicit_bzero"
+    for _sym in sudo_futimens; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "explicit_bzero" "ac_cv_func_explicit_bzero"
 if test "x$ac_cv_func_explicit_bzero" = xyes
 then :
-  printf "%s\n" "#define HAVE_EXPLICIT_BZERO 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "explicit_bzero" "ac_cv_have_decl_explicit_bzero" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_explicit_bzero" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_EXPLICIT_BZERO 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_explicit_bzero" != X"yes"; then
+	case " $LIBOBJS " in
   *" explicit_bzero.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS explicit_bzero.$ac_objext"
  ;;
 esac
 
-
-    for _sym in sudo_explicit_bzero; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
 
 
   for ac_func in explicit_memset memset_explicit memset_s bzero
@@ -24744,11 +24781,17 @@ _ACEOF
 fi
 
 done
- ;;
-esac
-fi
 
-done
+	if test -n "sudo_explicit_bzero"; then
+
+    for _sym in sudo_explicit_bzero; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
 
     { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for working fnmatch with FNM_CASEFOLD" >&5
 printf %s "checking for working fnmatch with FNM_CASEFOLD... " >&6; }
@@ -24806,6 +24849,7 @@ esac
 esac
 fi
 
+
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for isblank" >&5
 printf %s "checking for isblank... " >&6; }
 if test ${sudo_cv_func_isblank+y}
@@ -24857,86 +24901,118 @@ esac
   fi
 
 
-  for ac_func in glob
-do :
-  ac_fn_c_check_func "$LINENO" "glob" "ac_cv_func_glob"
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "glob" "ac_cv_func_glob"
 if test "x$ac_cv_func_glob" = xyes
 then :
-  printf "%s\n" "#define HAVE_GLOB 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "glob" "ac_cv_have_decl_glob" "
+$ac_includes_default
+#include <glob.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_glob" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_GLOB 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_glob" != X"yes"; then
+	case " $LIBOBJS " in
   *" glob.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS glob.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_glob sudo_globfree"; then
+
     for _sym in sudo_glob sudo_globfree; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
+	fi
+    fi
 
-done
 
-  for ac_func in memrchr
-do :
-  ac_fn_c_check_func "$LINENO" "memrchr" "ac_cv_func_memrchr"
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "memrchr" "ac_cv_func_memrchr"
 if test "x$ac_cv_func_memrchr" = xyes
 then :
-  printf "%s\n" "#define HAVE_MEMRCHR 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "memrchr" "ac_cv_have_decl_memrchr" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_memrchr" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_MEMRCHR 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_memrchr" != X"yes"; then
+	case " $LIBOBJS " in
   *" memrchr.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS memrchr.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_memrchr"; then
+
     for _sym in sudo_memrchr; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
+	fi
+    fi
 
-done
 
-  for ac_func in freezero
-do :
-  ac_fn_c_check_func "$LINENO" "freezero" "ac_cv_func_freezero"
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "freezero" "ac_cv_func_freezero"
 if test "x$ac_cv_func_freezero" = xyes
 then :
-  printf "%s\n" "#define HAVE_FREEZERO 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "freezero" "ac_cv_have_decl_freezero" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_freezero" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_FREEZERO 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_freezero" != X"yes"; then
+	case " $LIBOBJS " in
   *" freezero.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS freezero.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_freezero"; then
+
     for _sym in sudo_freezero; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
+	fi
+    fi
 
-done
 
   for ac_func in nanosleep
 do :
@@ -25022,329 +25098,474 @@ fi
 
 done
 
-  for ac_func in fchownat
-do :
-  ac_fn_c_check_func "$LINENO" "fchownat" "ac_cv_func_fchownat"
-if test "x$ac_cv_func_fchownat" = xyes
-then :
-  printf "%s\n" "#define HAVE_FCHOWNAT 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" fchownat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS fchownat.$ac_objext"
- ;;
-esac
+    # Check for function and its declaration
 
-
-    for _sym in sudo_fchownat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in mkdirat
-do :
-  ac_fn_c_check_func "$LINENO" "mkdirat" "ac_cv_func_mkdirat"
-if test "x$ac_cv_func_mkdirat" = xyes
-then :
-  printf "%s\n" "#define HAVE_MKDIRAT 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" mkdirat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS mkdirat.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_mkdirat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in openat
-do :
-  ac_fn_c_check_func "$LINENO" "openat" "ac_cv_func_openat"
-if test "x$ac_cv_func_openat" = xyes
-then :
-  printf "%s\n" "#define HAVE_OPENAT 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" openat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS openat.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_openat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in unlinkat
-do :
-  ac_fn_c_check_func "$LINENO" "unlinkat" "ac_cv_func_unlinkat"
-if test "x$ac_cv_func_unlinkat" = xyes
-then :
-  printf "%s\n" "#define HAVE_UNLINKAT 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" unlinkat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS unlinkat.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_unlinkat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in fchmodat
-do :
-  ac_fn_c_check_func "$LINENO" "fchmodat" "ac_cv_func_fchmodat"
-if test "x$ac_cv_func_fchmodat" = xyes
-then :
-  printf "%s\n" "#define HAVE_FCHMODAT 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" fchmodat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS fchmodat.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_fchmodat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in fstatat
-do :
-  ac_fn_c_check_func "$LINENO" "fstatat" "ac_cv_func_fstatat"
-if test "x$ac_cv_func_fstatat" = xyes
-then :
-  printf "%s\n" "#define HAVE_FSTATAT 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" fstatat.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS fstatat.$ac_objext"
- ;;
-esac
-
-
-    for _sym in sudo_fstatat; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
-
- ;;
-esac
-fi
-
-done
-
-  for ac_func in dup3
-do :
-  ac_fn_c_check_func "$LINENO" "dup3" "ac_cv_func_dup3"
+    ac_fn_c_check_func "$LINENO" "dup3" "ac_cv_func_dup3"
 if test "x$ac_cv_func_dup3" = xyes
 then :
-  printf "%s\n" "#define HAVE_DUP3 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "dup3" "ac_cv_have_decl_dup3" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_dup3" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_DUP3 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_dup3" != X"yes"; then
+	case " $LIBOBJS " in
   *" dup3.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS dup3.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_dup3"; then
+
     for _sym in sudo_dup3; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "fchmodat" "ac_cv_func_fchmodat"
+if test "x$ac_cv_func_fchmodat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "fchmodat" "ac_cv_have_decl_fchmodat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_fchmodat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_FCHMODAT 1" >>confdefs.h
+
+
 fi
 
-done
+fi
 
-  for ac_func in pipe2
-do :
-  ac_fn_c_check_func "$LINENO" "pipe2" "ac_cv_func_pipe2"
+    if test X"$ac_cv_have_decl_fchmodat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" fchmodat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS fchmodat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_fchmodat"; then
+
+    for _sym in sudo_fchmodat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "fchownat" "ac_cv_func_fchownat"
+if test "x$ac_cv_func_fchownat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "fchownat" "ac_cv_have_decl_fchownat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_fchownat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_FCHOWNAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_fchownat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" fchownat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS fchownat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_fchownat"; then
+
+    for _sym in sudo_fchownat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "fstatat" "ac_cv_func_fstatat"
+if test "x$ac_cv_func_fstatat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "fstatat" "ac_cv_have_decl_fstatat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_fstatat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_FSTATAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_fstatat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" fstatat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS fstatat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_fstatat"; then
+
+    for _sym in sudo_fstatat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "mkdirat" "ac_cv_func_mkdirat"
+if test "x$ac_cv_func_mkdirat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "mkdirat" "ac_cv_have_decl_mkdirat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_mkdirat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_MKDIRAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_mkdirat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" mkdirat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS mkdirat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_mkdirat"; then
+
+    for _sym in sudo_mkdirat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "openat" "ac_cv_func_openat"
+if test "x$ac_cv_func_openat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "openat" "ac_cv_have_decl_openat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_openat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_OPENAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_openat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" openat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS openat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_openat"; then
+
+    for _sym in sudo_openat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "unlinkat" "ac_cv_func_unlinkat"
+if test "x$ac_cv_func_unlinkat" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "unlinkat" "ac_cv_have_decl_unlinkat" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_unlinkat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_UNLINKAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_unlinkat" != X"yes"; then
+	case " $LIBOBJS " in
+  *" unlinkat.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS unlinkat.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_unlinkat"; then
+
+    for _sym in sudo_unlinkat; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "pipe2" "ac_cv_func_pipe2"
 if test "x$ac_cv_func_pipe2" = xyes
 then :
-  printf "%s\n" "#define HAVE_PIPE2 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "pipe2" "ac_cv_have_decl_pipe2" "
+$ac_includes_default
+#include <fcntl.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_pipe2" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_PIPE2 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_pipe2" != X"yes"; then
+	case " $LIBOBJS " in
   *" pipe2.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS pipe2.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_pipe2"; then
+
     for _sym in sudo_pipe2; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
+	fi
+    fi
 
-done
 
-  for ac_func in pw_dup
-do :
-  ac_fn_c_check_func "$LINENO" "pw_dup" "ac_cv_func_pw_dup"
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "pw_dup" "ac_cv_func_pw_dup"
 if test "x$ac_cv_func_pw_dup" = xyes
 then :
-  printf "%s\n" "#define HAVE_PW_DUP 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "pw_dup" "ac_cv_have_decl_pw_dup" "
+$ac_includes_default
+#include <pwd.h>
+
+" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_pw_dup" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_PW_DUP 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_pw_dup" != X"yes"; then
+	case " $LIBOBJS " in
   *" pw_dup.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS pw_dup.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_pw_dup"; then
+
     for _sym in sudo_pw_dup; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
+	fi
+    fi
 
-done
 
-  for ac_func in realpath
-do :
-  ac_fn_c_check_func "$LINENO" "realpath" "ac_cv_func_realpath"
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "realpath" "ac_cv_func_realpath"
 if test "x$ac_cv_func_realpath" = xyes
 then :
-  printf "%s\n" "#define HAVE_REALPATH 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "realpath" "ac_cv_have_decl_realpath" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_realpath" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_REALPATH 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_realpath" != X"yes"; then
+	case " $LIBOBJS " in
   *" realpath.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS realpath.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_realpath"; then
+
     for _sym in sudo_realpath; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
-fi
-
-done
-
-  for ac_func in strlcpy
-do :
-  ac_fn_c_check_func "$LINENO" "strlcpy" "ac_cv_func_strlcpy"
-if test "x$ac_cv_func_strlcpy" = xyes
-then :
-  printf "%s\n" "#define HAVE_STRLCPY 1" >>confdefs.h
-
-else case e in #(
-  e)
-    case " $LIBOBJS " in
-  *" strlcpy.$ac_objext "* ) ;;
-  *) LIBOBJS="$LIBOBJS strlcpy.$ac_objext"
- ;;
-esac
+	fi
+    fi
 
 
-    for _sym in sudo_strlcpy; do
-	COMPAT_EXP="${COMPAT_EXP}${_sym}
-"
-    done
+    # Check for function and its declaration
 
- ;;
-esac
-fi
-
-done
-
-  for ac_func in strlcat
-do :
-  ac_fn_c_check_func "$LINENO" "strlcat" "ac_cv_func_strlcat"
+    ac_fn_c_check_func "$LINENO" "strlcat" "ac_cv_func_strlcat"
 if test "x$ac_cv_func_strlcat" = xyes
 then :
-  printf "%s\n" "#define HAVE_STRLCAT 1" >>confdefs.h
 
-else case e in #(
-  e)
-    case " $LIBOBJS " in
+	ac_fn_check_decl "$LINENO" "strlcat" "ac_cv_have_decl_strlcat" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_strlcat" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_STRLCAT 1" >>confdefs.h
+
+
+fi
+
+fi
+
+    if test X"$ac_cv_have_decl_strlcat" != X"yes"; then
+	case " $LIBOBJS " in
   *" strlcat.$ac_objext "* ) ;;
   *) LIBOBJS="$LIBOBJS strlcat.$ac_objext"
  ;;
 esac
 
 
+	if test -n "sudo_strlcat"; then
+
     for _sym in sudo_strlcat; do
 	COMPAT_EXP="${COMPAT_EXP}${_sym}
 "
     done
 
- ;;
-esac
+	fi
+    fi
+
+
+    # Check for function and its declaration
+
+    ac_fn_c_check_func "$LINENO" "strlcpy" "ac_cv_func_strlcpy"
+if test "x$ac_cv_func_strlcpy" = xyes
+then :
+
+	ac_fn_check_decl "$LINENO" "strlcpy" "ac_cv_have_decl_strlcpy" "$ac_includes_default" "$ac_c_undeclared_builtin_options" "CFLAGS"
+if test "x$ac_cv_have_decl_strlcpy" = xyes
+then :
+
+	    printf "%s\n" "#define HAVE_STRLCPY 1" >>confdefs.h
+
+
 fi
 
-done
+fi
+
+    if test X"$ac_cv_have_decl_strlcpy" != X"yes"; then
+	case " $LIBOBJS " in
+  *" strlcpy.$ac_objext "* ) ;;
+  *) LIBOBJS="$LIBOBJS strlcpy.$ac_objext"
+ ;;
+esac
+
+
+	if test -n "sudo_strlcpy"; then
+
+    for _sym in sudo_strlcpy; do
+	COMPAT_EXP="${COMPAT_EXP}${_sym}
+"
+    done
+
+	fi
+    fi
+
 ac_fn_c_check_func "$LINENO" "strnlen" "ac_cv_func_strnlen"
 if test "x$ac_cv_func_strnlen" = xyes
 then :
@@ -25480,6 +25701,7 @@ esac
 esac
 fi
 
+
   for ac_func in clock_gettime
 do :
   ac_fn_c_check_func "$LINENO" "clock_gettime" "ac_cv_func_clock_gettime"
@@ -25548,6 +25770,7 @@ fi
 
 done
 
+
   for ac_func in getopt_long
 do :
   ac_fn_c_check_func "$LINENO" "getopt_long" "ac_cv_func_getopt_long"
@@ -25612,6 +25835,7 @@ esac
 fi
 
 done
+
 
   for ac_func in closefrom
 do :
@@ -25716,6 +25940,7 @@ fi
 done
 	;;
 esac
+
 # If any of the mktemp family are missing we use our own.
 if test X"$sudo_mktemp" = X"yes"
 then :
@@ -25962,6 +26187,8 @@ else case e in #(
  ;;
 esac
 fi
+
+# Struct member checks
 ac_fn_c_check_member "$LINENO" "struct tm" "tm_gmtoff" "ac_cv_member_struct_tm_tm_gmtoff" "
 $ac_includes_default
 #include <errno.h>

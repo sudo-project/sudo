@@ -2921,39 +2921,46 @@ AC_INCLUDES_DEFAULT
 ], [
     AC_CHECK_FUNCS([sysinfo], [AC_CHECK_HEADERS([sys/systeminfo.h])])
 ])
-AC_CHECK_FUNCS([utimensat], [], [
-    AC_LIBOBJ(utimens)
-    SUDO_APPEND_COMPAT_EXP(sudo_utimensat)
+
+# Replacement functions for systems implementing older versions of POSIX.
+# We use AC_CHECK_DECL in conjunction with AC_CHECK_FUNCS to make
+# sure we don't try to use a system call that has a libc stub but
+# is not actually usable on this version of the system.
+SUDO_REPLACE_FUNC([utimensat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [
     AC_CHECK_FUNCS([utimes])
-])
-AC_CHECK_FUNCS([futimens], [], [
-    AC_LIBOBJ(utimens)
-    SUDO_APPEND_COMPAT_EXP(sudo_futimens)
+], [sudo_utimensat])
+
+SUDO_REPLACE_FUNC([futimens], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [
     AC_CHECK_FUNCS([futimes futimesat futime], [break])
-])
-AC_CHECK_FUNCS([explicit_bzero], [], [
-    AC_LIBOBJ(explicit_bzero)
-    SUDO_APPEND_COMPAT_EXP(sudo_explicit_bzero)
+], [sudo_futimens])
+
+SUDO_REPLACE_FUNC([explicit_bzero], [], [
     AC_CHECK_FUNCS([explicit_memset memset_explicit memset_s bzero], [break])
-])
+], [sudo_explicit_bzero])
+
 SUDO_FUNC_FNMATCH([AC_DEFINE(HAVE_FNMATCH)], [
     AC_LIBOBJ(fnmatch)
     SUDO_APPEND_COMPAT_EXP(sudo_fnmatch)
     COMPAT_TEST_PROGS="${COMPAT_TEST_PROGS}${COMPAT_TEST_PROGS+ }fnm_test"
 ])
+
 SUDO_FUNC_ISBLANK
-AC_CHECK_FUNCS([glob], [], [
-    AC_LIBOBJ(glob)
-    SUDO_APPEND_COMPAT_EXP(sudo_glob sudo_globfree)
-])
-AC_CHECK_FUNCS([memrchr], [], [
-    AC_LIBOBJ(memrchr)
-    SUDO_APPEND_COMPAT_EXP(sudo_memrchr)
-])
-AC_CHECK_FUNCS([freezero], [], [
-    AC_LIBOBJ(freezero)
-    SUDO_APPEND_COMPAT_EXP(sudo_freezero)
-])
+
+SUDO_REPLACE_FUNC([glob], [
+AC_INCLUDES_DEFAULT
+#include <glob.h>
+], [], [sudo_glob sudo_globfree])
+
+SUDO_REPLACE_FUNC([memrchr], [], [], [sudo_memrchr])
+
+SUDO_REPLACE_FUNC([freezero], [], [], [sudo_freezero])
+
 AC_CHECK_FUNCS(nanosleep, [], [
     # On Solaris, nanosleep is in librt
     AC_CHECK_LIB([rt], [nanosleep], [
@@ -2964,54 +2971,58 @@ AC_CHECK_FUNCS(nanosleep, [], [
 	SUDO_APPEND_COMPAT_EXP(sudo_nanosleep)
     ])
 ])
-AC_CHECK_FUNCS([fchownat], [], [
-    AC_LIBOBJ(fchownat)
-    SUDO_APPEND_COMPAT_EXP(sudo_fchownat)
-])
-AC_CHECK_FUNCS([mkdirat], [], [
-    AC_LIBOBJ(mkdirat)
-    SUDO_APPEND_COMPAT_EXP(sudo_mkdirat)
-])
-AC_CHECK_FUNCS([openat], [], [
-    AC_LIBOBJ(openat)
-    SUDO_APPEND_COMPAT_EXP(sudo_openat)
-])
-AC_CHECK_FUNCS([unlinkat], [], [
-    AC_LIBOBJ(unlinkat)
-    SUDO_APPEND_COMPAT_EXP(sudo_unlinkat)
-])
-AC_CHECK_FUNCS([fchmodat], [], [
-    AC_LIBOBJ(fchmodat)
-    SUDO_APPEND_COMPAT_EXP(sudo_fchmodat)
-])
-AC_CHECK_FUNCS([fstatat], [], [
-    AC_LIBOBJ(fstatat)
-    SUDO_APPEND_COMPAT_EXP(sudo_fstatat)
-])
-AC_CHECK_FUNCS([dup3], [], [
-    AC_LIBOBJ(dup3)
-    SUDO_APPEND_COMPAT_EXP(sudo_dup3)
-])
-AC_CHECK_FUNCS([pipe2], [], [
-    AC_LIBOBJ(pipe2)
-    SUDO_APPEND_COMPAT_EXP(sudo_pipe2)
-])
-AC_CHECK_FUNCS([pw_dup], [], [
-    AC_LIBOBJ(pw_dup)
-    SUDO_APPEND_COMPAT_EXP(sudo_pw_dup)
-])
-AC_CHECK_FUNCS([realpath], [], [
-    AC_LIBOBJ(realpath)
-    SUDO_APPEND_COMPAT_EXP(sudo_realpath)
-])
-AC_CHECK_FUNCS([strlcpy], [], [
-    AC_LIBOBJ(strlcpy)
-    SUDO_APPEND_COMPAT_EXP(sudo_strlcpy)
-])
-AC_CHECK_FUNCS([strlcat], [], [
-    AC_LIBOBJ(strlcat)
-    SUDO_APPEND_COMPAT_EXP(sudo_strlcat)
-])
+
+SUDO_REPLACE_FUNC([dup3], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_dup3])
+
+SUDO_REPLACE_FUNC([fchmodat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_fchmodat])
+
+SUDO_REPLACE_FUNC([fchownat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_fchownat])
+
+SUDO_REPLACE_FUNC([fstatat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_fstatat])
+
+SUDO_REPLACE_FUNC([mkdirat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_mkdirat])
+
+SUDO_REPLACE_FUNC([openat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_openat])
+
+SUDO_REPLACE_FUNC([unlinkat], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_unlinkat])
+
+SUDO_REPLACE_FUNC([pipe2], [
+AC_INCLUDES_DEFAULT
+#include <fcntl.h>
+], [], [sudo_pipe2])
+
+SUDO_REPLACE_FUNC([pw_dup], [
+AC_INCLUDES_DEFAULT
+#include <pwd.h>
+], [], [sudo_pw_dup])
+
+SUDO_REPLACE_FUNC([realpath], [], [], [sudo_realpath])
+
+SUDO_REPLACE_FUNC([strlcat], [], [], [sudo_strlcat])
+
+SUDO_REPLACE_FUNC([strlcpy], [], [], [sudo_strlcpy])
+
 AC_CHECK_FUNC([strnlen], [AC_FUNC_STRNLEN], [AC_LIBOBJ(strnlen)])
 AS_IF([test X"$ac_cv_func_strnlen_working" = X"yes"], [
     AC_DEFINE(HAVE_STRNLEN)
@@ -3026,6 +3037,7 @@ AS_IF([test X"$ac_cv_func_strnlen_working" = X"yes"], [
     AC_LIBOBJ(strndup)
     SUDO_APPEND_COMPAT_EXP(sudo_strndup)
 ])
+
 AC_CHECK_FUNCS([clock_gettime], [], [
     # On Solaris, clock_gettime is in librt
     AC_CHECK_LIB([rt], [clock_gettime], [
@@ -3033,6 +3045,7 @@ AC_CHECK_FUNCS([clock_gettime], [], [
 	LIBRT="-lrt"
     ])
 ])
+
 AC_CHECK_FUNCS([getopt_long], [], [
     AC_LIBOBJ(getopt_long)
     SUDO_APPEND_COMPAT_EXP(sudo_getopt_long sudo_getopt_long_only)
@@ -3042,6 +3055,7 @@ AC_CHECK_FUNCS([getopt_long], [], [
 	AC_DEFINE(HAVE_OPTRESET)
     ])
 ])
+
 AC_CHECK_FUNCS([closefrom], [], [AC_LIBOBJ(closefrom)
     SUDO_APPEND_COMPAT_EXP(sudo_closefrom)
     AC_CHECK_DECL(F_CLOSEM, AC_DEFINE(HAVE_FCNTL_CLOSEM), [
@@ -3066,6 +3080,7 @@ case "$host_os" in
 	AC_CHECK_FUNCS([mkdtempat mkostempsat], [], [sudo_mktemp=yes; break])
 	;;
 esac
+
 # If any of the mktemp family are missing we use our own.
 AS_IF([test X"$sudo_mktemp" = X"yes"], [
     AC_LIBOBJ(mktemp)
@@ -3096,6 +3111,8 @@ AS_IF([test X"$ac_cv_have_working_snprintf$ac_cv_have_working_vsnprintf" = X"yes
     # Missing or non-compliant v?snprintf(), assume missing/bad v?asprintf()
     SUDO_APPEND_COMPAT_EXP(sudo_snprintf sudo_vsnprintf sudo_asprintf sudo_vasprintf)
 ])
+
+# Struct member checks
 AC_CHECK_MEMBERS([struct tm.tm_gmtoff], [], [], [
 AC_INCLUDES_DEFAULT
 #include <errno.h>
