@@ -19129,6 +19129,15 @@ then :
 fi
 
 
+		# sudo_logsrvd uses Landlock to restrict itself.
+		ac_fn_c_check_header_compile "$LINENO" "linux/landlock.h" "ac_cv_header_linux_landlock_h" "$ac_includes_default"
+if test "x$ac_cv_header_linux_landlock_h" = xyes
+then :
+  printf "%s\n" "#define HAVE_LINUX_LANDLOCK_H 1" >>confdefs.h
+
+fi
+
+
 		# Only use our replacement functions when not fuzzing,
 		# they may skew the coverage reports.
 		if test X"$enable_fuzzer" = X"no"

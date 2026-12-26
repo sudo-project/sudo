@@ -214,6 +214,10 @@ bool logsrvd_conf_relay_store_first(void);
 bool logsrvd_conf_relay_tcp_keepalive(void);
 bool logsrvd_conf_server_tcp_keepalive(void);
 const char *logsrvd_conf_pid_file(void);
+const char *logsrvd_conf_server_log_file(void);
+const char *logsrvd_conf_event_log_file(void);
+bool logsrvd_conf_sandbox(void);
+void logsrvd_conf_set_sandboxed(void);
 struct timespec *logsrvd_conf_server_timeout(void);
 struct timespec *logsrvd_conf_relay_connect_timeout(void);
 struct timespec *logsrvd_conf_relay_timeout(void);
@@ -259,5 +263,8 @@ extern struct client_message_switch cms_relay;
 void relay_closure_free(struct relay_closure *relay_closure);
 bool connect_relay(struct connection_closure *closure);
 bool relay_shutdown(struct connection_closure *closure);
+
+/* logsrvd_sandbox.c */
+bool logsrvd_sandbox(bool nofork);
 
 #endif /* SUDO_LOGSRVD_H */
