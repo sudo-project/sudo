@@ -1,0 +1,6 @@
+stdin:1:17: User_Alias "USERS" referenced but not defined
+stdin:2:17: Host_Alias "HOSTS" referenced but not defined
+stdin:3:17: Runas_Alias "RUNAS" referenced but not defined
+stdin:4:17: Cmnd_Alias "CMNDS" referenced but not defined
+stdin:1:12: User_Alias "OPERATORS" referenced but not defined
+Warning: stdin:1:12: unused User_Alias "ADMINS"
