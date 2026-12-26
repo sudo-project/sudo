@@ -1247,8 +1247,13 @@ relay_shutdown(struct connection_closure *closure)
     struct relay_closure *relay_closure = closure->relay_closure;
     debug_decl(relay_shutdown, SUDO_DEBUG_UTIL);
 
-    /* Close connection unless relay events are pending. */
-    if (!sudo_ev_pending(relay_closure->read_ev, SUDO_EV_READ, NULL) &&
+    /*
+     * Close connection unless relay events are pending.
+     * Relay events are not allocated until the relay is connected.
+     */
+    if (relay_closure->read_ev == NULL || relay_closure->write_ev == NULL) {
+	connection_close(closure);
+    } else if (!sudo_ev_pending(relay_closure->read_ev, SUDO_EV_READ, NULL) &&
 	    !sudo_ev_pending(relay_closure->write_ev, SUDO_EV_WRITE, NULL) &&
 	    TAILQ_EMPTY(&relay_closure->write_bufs)) {
 	connection_close(closure);
