@@ -536,6 +536,7 @@ sudoers_lookup(struct sudo_nss_list *snl, struct sudoers_context *ctx,
 	    /* Update cmnd, cmnd_stat, cmnd_status from matching entry. */
 	    free(ctx->user.cmnd);
 	    ctx->user.cmnd = info.cmnd_path;
+	    ctx->user.cmnd_base = sudo_basename(ctx->user.cmnd);
 	    if (ctx->user.cmnd_stat != NULL)
 		*ctx->user.cmnd_stat = info.cmnd_stat;
 	    *cmnd_status = info.status;
