@@ -694,6 +694,9 @@ backchannel_cb(int fd, int what, void *v)
 	    ec->cstat->type = CMD_ERRNO;
 	    ec->cstat->val = ECONNRESET;
 	}
+	/* Kill the command in case it is still running. */
+	terminate_command(ec->cmnd_pid, true);
+	ec->cmnd_pid = -1;
 	sudo_ev_loopexit(ec->evbase);
 	break;
     case sizeof(cstat):
@@ -739,6 +742,7 @@ backchannel_cb(int fd, int what, void *v)
 	    } else {
 		/* Command exited or was killed, either way we are done. */
 		sudo_debug_printf(SUDO_DEBUG_INFO, "command exited or was killed");
+		ec->cmnd_pid = -1;
 		sudo_ev_loopexit(ec->evbase);
 		*ec->cstat = cstat;
 	    }
