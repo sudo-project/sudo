@@ -363,26 +363,29 @@ sudo_ev_handler(int signo, siginfo_t *info, void *context)
 {
     unsigned char ch = (unsigned char)signo;
 
-    if (signal_base != NULL) {
-	/*
-	 * Update signals_pending[] and siginfo[].
-	 * All signals must be blocked any time siginfo[] is accessed.
-	 * If no siginfo available, zero out the struct in base.
-	 */
-	if (info == NULL)
-	    memset(signal_base->siginfo[signo], 0, sizeof(*info));
-	else
-	    memcpy(signal_base->siginfo[signo], info, sizeof(*info));
-	signal_base->signal_pending[signo] = 1;
-	signal_base->signal_caught = 1;
-
-	/*
-	 * Wake up the other end of the pipe (in the same process).
-	 * We cannot sleep here or we would deadlock.  There is a periodic
-	 * check for missed signals in case this write(2) fails.
-	 */
-	ignore_result(write(signal_base->signal_pipe[1], &ch, 1));
+    if (signal_base == NULL || TAILQ_EMPTY(&signal_base->signals[signo])) {
+	/* No signal_base or signal not registered in current base. */
+	return;
     }
+
+    /*
+     * Update signals_pending[] and siginfo[].
+     * All signals must be blocked any time siginfo[] is accessed.
+     * If no siginfo available, zero out the struct in base.
+     */
+    if (info == NULL)
+	memset(signal_base->siginfo[signo], 0, sizeof(*info));
+    else
+	memcpy(signal_base->siginfo[signo], info, sizeof(*info));
+    signal_base->signal_pending[signo] = 1;
+    signal_base->signal_caught = 1;
+
+    /*
+     * Wake up the other end of the pipe (in the same process).
+     * We cannot sleep here or we would deadlock.  There is a periodic
+     * check for missed signals in case this write(2) fails.
+     */
+    ignore_result(write(signal_base->signal_pipe[1], &ch, 1));
 }
 
 static int
