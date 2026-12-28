@@ -1365,6 +1365,9 @@ exec_pty(struct command_details *details,
 	/* Only run the cleanup hook in the parent. */
 	sudo_fatal_callback_deregister(pty_cleanup_hook);
 
+	/* The monitor will establish its own event and signal base. */
+	sudo_ev_base_free(evbase);
+
 	/*                      
 	 * If stdin/stdout is not the user's tty, start the command in
 	 * the background since it might be part of a pipeline that reads
