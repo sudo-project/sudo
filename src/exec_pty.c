@@ -710,6 +710,8 @@ backchannel_cb(int fd, int what, void *v)
 	    /* Monitor was unable to execute command or broken pipe. */
 	    sudo_debug_printf(SUDO_DEBUG_INFO, "errno from monitor: %s",
 		strerror(cstat.val));
+	    /* The monitor has already waited for the command. */
+	    ec->cmnd_pid = -1;
 	    sudo_ev_loopbreak(ec->evbase);
 	    *ec->cstat = cstat;
 	    break;
@@ -1454,14 +1456,15 @@ exec_pty(struct command_details *details,
 	if (sudo_ev_got_break(ec->evbase)) {
 	    /* error from callback */
 	    sudo_debug_printf(SUDO_DEBUG_ERROR, "event loop exited prematurely");
-	    /* XXX: no good way to know if we should terminate the command. */
-	    if (cstat->type == CMD_INVALID && ec->cmnd_pid != -1) {
-		/* no status message, kill command */
+	    if (ec->cmnd_pid != -1) {
+		/* Command may still be running, kill it. */
 		terminate_command(ec->cmnd_pid, true);
 		ec->cmnd_pid = -1;
-		/* TODO: need way to pass an error to the sudo front end */
-		cstat->type = CMD_WSTATUS;
-		cstat->val = W_EXITCODE(1, SIGKILL);
+		if (cstat->type == CMD_INVALID) {
+		    /* TODO: need way to pass an error to the sudo front end */
+		    cstat->type = CMD_WSTATUS;
+		    cstat->val = W_EXITCODE(1, SIGKILL);
+		}
 	    }
 	} else if (!sudo_ev_got_exit(ec->evbase)) {
 	    switch (errno) {
