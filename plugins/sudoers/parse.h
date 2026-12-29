@@ -23,8 +23,12 @@
 #include <sys/stat.h>
 #include <sudo_queue.h>
 
-/* Characters that must be quoted in sudoers. */
-#define SUDOERS_QUOTED		":,=#\""
+/*
+ * Characters that must be quoted in sudoers.
+ * SUDOERS_QUOTED lists the characters the lexer's WORD rule requires
+ * to be escaped, see the WORD definition in toke.l.
+ */
+#define SUDOERS_QUOTED		":,=#\"!()>\\"
 #define SUDOERS_QUOTED_CMD	":,= \t#"
 #define SUDOERS_QUOTED_ARG	":,=#"
 
