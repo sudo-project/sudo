@@ -185,6 +185,7 @@ bool fd_matches_pgrp(int fd, pid_t pgrp, struct stat *sb);
 /* exec_common.c */
 int sudo_execve(int fd, const char *path, char *const argv[], char *envp[], int intercept_fd, unsigned int flags);
 char **disable_execute(char *envp[], const char *dso);
+char **set_noexec_filter(char *argv[]);
 char **enable_monitor(char *envp[], const char *dso);
 
 /* exec_intercept.c */

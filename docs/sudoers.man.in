@@ -7794,6 +7794,18 @@ On Linux, a
 seccomp(2)
 filter is used to implement
 \fInoexec\fR.
+Starting with version 1.9.18,
+\fBsudo\fR
+installs the filter itself so that it also applies to statically-linked
+executables and to set-user-ID and set-group-ID programs.
+This requires the
+\fRCAP_SYS_ADMIN\fR
+capability, which may not be present in a container.
+If the filter cannot be installed,
+\fInoexec\fR
+relies on
+\fRLD_PRELOAD\fR
+alone.
 On Solaris 10 and higher,
 \fInoexec\fR
 uses Solaris privileges instead of the

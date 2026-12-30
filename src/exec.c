@@ -89,6 +89,11 @@ exec_setup(struct command_details *details, int intercept_fd, int errfd)
     }
 #endif /* HAVE_PTRACE_INTERCEPT */
 
+    /* For SELinux, sesh is run first and it takes care of noexec. */
+    if (ISSET(details->flags, CD_NOEXEC) &&
+	    !ISSET(details->flags, CD_RBAC_ENABLED))
+	details->argv = set_noexec_filter(details->argv);
+
     if (details->pw != NULL) {
 #ifdef HAVE_PROJECT_H
 	set_project(details->pw);
