@@ -258,6 +258,40 @@ sudo_edit_create_tfiles(const struct command_details *command_details,
 }
 
 /*
+ * Verify that path still refers to the file described by sb, which we
+ * have open.  If the file was replaced or removed while the editor was
+ * running, writing to the open descriptor would not change path.
+ */
+static bool
+sudo_edit_target_unchanged(const struct command_details *command_details,
+    const struct sudo_cred *user_cred, char *path, const struct stat *sb)
+{
+    struct stat sb2;
+    int fd, rc = -1;
+    debug_decl(sudo_edit_target_unchanged, SUDO_DEBUG_EDIT);
+
+    switch_user(command_details->cred.euid, command_details->cred.egid,
+	command_details->cred.ngroups, command_details->cred.groups);
+    fd = sudo_edit_open(path, O_RDONLY, 0, command_details->flags, user_cred,
+	&command_details->cred);
+    if (fd != -1) {
+	rc = fstat(fd, &sb2);
+	close(fd);
+    }
+    switch_user(ROOT_UID, user_cred->egid, user_cred->ngroups, user_cred->groups);
+    if (rc == -1) {
+	sudo_warn(U_("unable to open %s"), path);
+	debug_return_bool(false);
+    }
+
+    if (sb->st_dev != sb2.st_dev || sb->st_ino != sb2.st_ino) {
+	sudo_warnx(U_("%s was replaced while it was being edited"), path);
+	debug_return_bool(false);
+    }
+    debug_return_bool(true);
+}
+
+/*
  * Copy the temporary files specified in tf to the originals.
  * Returns the number of copy errors or 0 if completely successful.
  */
@@ -313,6 +347,10 @@ sudo_edit_copy_tfiles(const struct command_details *command_details,
 		goto bad;
 	    }
 	    tf[i].osize = osb.st_size;
+
+	    if (!sudo_edit_target_unchanged(command_details, user_cred,
+		    tf[i].ofile, &osb))
+		goto bad;
 
 	    /* Existing file, rewind so it can be overwritten. */
 	    if (lseek(tf[i].ofd, 0, SEEK_SET) == -1) {
