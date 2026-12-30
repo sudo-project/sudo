@@ -498,29 +498,53 @@ terminate_command(pid_t pid, bool use_pgrp)
 {
     debug_decl(terminate_command, SUDO_DEBUG_EXEC);
 
-    /* Avoid killing more than a single process or process group. */
-    if (pid <= 0)
+    /* Avoid killing init or more than a single process (or group). */
+    if (pid <= 1)
 	debug_return;
 
     /*
      * Note that SIGCHLD will interrupt the sleep()
      */
     if (use_pgrp) {
+	if (killpg(pid, SIGHUP) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGHUP: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGHUP", (int)pid);
-	killpg(pid, SIGHUP);
+	if (killpg(pid, SIGTERM) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGTERM: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGTERM", (int)pid);
-	killpg(pid, SIGTERM);
 	sleep(2);
+	if (killpg(pid, SIGKILL) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGKILL: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "killpg %d SIGKILL", (int)pid);
-	killpg(pid, SIGKILL);
     } else {
+	if (kill(pid, SIGHUP) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGHUP: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGHUP", (int)pid);
-	kill(pid, SIGHUP);
+	if (kill(pid, SIGTERM) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGTERM: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGTERM", (int)pid);
-	kill(pid, SIGTERM);
 	sleep(2);
+	if (kill(pid, SIGKILL) == -1) {
+	    sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGKILL: %s",
+		(int)pid, strerror(errno));
+	    debug_return;
+	}
 	sudo_debug_printf(SUDO_DEBUG_INFO, "kill %d SIGKILL", (int)pid);
-	kill(pid, SIGKILL);
     }
 
     debug_return;
