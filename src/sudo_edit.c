@@ -305,6 +305,15 @@ sudo_edit_copy_tfiles(const struct command_details *command_details,
 	    }
 	}
 	if (tf[i].ofd != -1) {
+	    struct stat osb;
+
+	    /* The size may have changed while the editor was running. */
+	    if (fstat(tf[i].ofd, &osb) == -1) {
+		sudo_warn(U_("unable to stat %s"), tf[i].ofile);
+		goto bad;
+	    }
+	    tf[i].osize = osb.st_size;
+
 	    /* Existing file, rewind so it can be overwritten. */
 	    if (lseek(tf[i].ofd, 0, SEEK_SET) == -1) {
 		sudo_warn("lseek %s", tf[i].ofile);
