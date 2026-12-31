@@ -7208,6 +7208,18 @@ On Linux, a
 .Xr seccomp 2
 filter is used to implement
 .Em noexec .
+Starting with version 1.9.18,
+.Nm sudo
+installs the filter itself so that it also applies to statically-linked
+executables and to set-user-ID and set-group-ID programs.
+This requires the
+.Dv CAP_SYS_ADMIN
+capability, which may not be present in a container.
+If the filter cannot be installed,
+.Em noexec
+relies on
+.Ev LD_PRELOAD
+alone.
 On Solaris 10 and higher,
 .Em noexec
 uses Solaris privileges instead of the

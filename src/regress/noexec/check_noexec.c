@@ -152,6 +152,12 @@ try_wordexp(void)
 	    printf("%s: OK (wordexp) [WRDE_SYNTAX]\n", getprogname());
 	ret = 0;
 	break;
+    case WRDE_NOSPACE:
+	/* glibc returns WRDE_NOSPACE if it can't execute the shell. */
+	if (verbose)
+	    printf("%s: OK (wordexp) [WRDE_NOSPACE]\n", getprogname());
+	ret = 0;
+	break;
     case WRDE_CMDSUB:
 	if (verbose)
 	    printf("%s: OK (wordexp) [WRDE_CMDSUB]\n", getprogname());
@@ -178,6 +184,45 @@ try_wordexp(void)
     return ret;
 }
 #endif
+
+/*
+ * Check that the seccomp(2) filter used on Linux works without the help of
+ * sudo_noexec.so by running the tests with the filter only.
+ * Installing the filter requires CAP_SYS_ADMIN, it is skipped otherwise.
+ */
+static bool
+check_filter(char *argv[], char *envp[])
+{
+    pid_t child, pid;
+    char **nargv;
+    int status;
+
+    child = fork();
+    switch (child) {
+    case -1:
+	sudo_fatal_nodebug("fork");
+    case 0:
+	/* child */
+	nargv = set_noexec_filter(argv);
+	if (nargv == argv) {
+	    if (verbose)
+		printf("%s: seccomp filter not available, skipping\n",
+		    getprogname());
+	    fflush(stdout);
+	    _exit(0);
+	}
+	execve(nargv[0], nargv, envp);
+	sudo_fatal_nodebug("execve");
+    default:
+	/* parent */
+	do {
+	    pid = waitpid(child, &status, 0);
+	} while (pid == -1 && errno == EINTR);
+	if (pid == -1)
+	    sudo_fatal_nodebug("waitpid");
+	return WIFEXITED(status) && WEXITSTATUS(status) == 0;
+    }
+}
 
 sudo_noreturn static void
 usage(void)
@@ -211,6 +256,8 @@ main(int argc, char *argv[], char *envp[])
     if (strcmp(argv[optind], "rexec") != 0) {
 	const char *noexec = argv[optind];
 	argv[optind] = (char *)"rexec";
+	if (!check_filter(argv, envp))
+	    return EXIT_FAILURE;
 	execve(argv[0], argv, disable_execute(envp, noexec));
 	sudo_fatalx_nodebug("execve");
     }
