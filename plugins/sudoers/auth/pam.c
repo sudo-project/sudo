@@ -78,10 +78,6 @@
 #define PAM_DATA_SILENT	0
 #endif
 
-#ifndef PAM_BAD_ITEM
-#define PAM_BAD_ITEM	PAM_SYMBOL_ERR
-#endif
-
 struct sudo_pam_closure {
     const struct sudoers_context *ctx;
     struct sudo_conv_callback *callback;
@@ -343,6 +339,21 @@ sudo_pam_init_quiet(const struct sudoers_context *ctx, struct passwd *pw,
 }
 #endif /* _AIX */
 
+/*
+ * Remove SUDO_PROMPT from the PAM environment, if it is set.
+ * OpenPAM's pam_putenv() cannot remove a variable and returns an error
+ * when there is no '=', so set it to the empty string there.
+ */
+static int
+clear_pam_prompt(void)
+{
+    if (pam_getenv(pamh, "SUDO_PROMPT") == NULL)
+	return PAM_SUCCESS;
+    if (pam_putenv(pamh, "SUDO_PROMPT") == PAM_SUCCESS)
+	return PAM_SUCCESS;
+    return pam_putenv(pamh, "SUDO_PROMPT=");
+}
+
 int
 sudo_pam_verify(const struct sudoers_context *ctx, struct passwd *pw,
     const char *prompt, sudo_auth *auth, struct sudo_conv_callback *callback)
@@ -372,8 +383,8 @@ sudo_pam_verify(const struct sudoers_context *ctx, struct passwd *pw,
      * Clear SUDO_PROMPT before authentication to avoid stale values
      * from previous PAM transactions.
      */
-    rc = pam_putenv(pamh, "SUDO_PROMPT");
-    if (rc != PAM_SUCCESS && rc != PAM_BAD_ITEM) {
+    rc = clear_pam_prompt();
+    if (rc != PAM_SUCCESS) {
         const char *errstr = sudo_pam_strerror(pamh, rc);
         sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
                           "pam_putenv(pamh, SUDO_PROMPT): %s", errstr);
@@ -413,7 +424,7 @@ sudo_pam_verify(const struct sudoers_context *ctx, struct passwd *pw,
     def_prompt = PASSPROMPT;
 
     /* Clear the SUDO_PROMPT PAM environment variable. */
-    rc = pam_putenv(pamh, "SUDO_PROMPT");
+    rc = clear_pam_prompt();
     if (rc != PAM_SUCCESS) {
         const char *errstr = sudo_pam_strerror(pamh, rc);
         sudo_debug_printf(SUDO_DEBUG_WARN|SUDO_DEBUG_LINENO,
@@ -650,6 +661,17 @@ sudo_pam_begin_session(const struct sudoers_context *ctx, struct passwd *pw,
     if (user_envp != NULL) {
 	char **pam_envp = pam_getenvlist(pamh);
 	if (pam_envp != NULL) {
+	    char **src, **dst;
+
+	    /* Drop the empty SUDO_PROMPT that clear_pam_prompt() may leave. */
+	    for (src = dst = pam_envp; *src != NULL; src++) {
+		if (strcmp(*src, "SUDO_PROMPT=") == 0)
+		    free(*src);
+		else
+		    *dst++ = *src;
+	    }
+	    *dst = NULL;
+
 	    /* Merge pam env with user env. */
 	    if (!env_init(*user_envp) || !env_merge(ctx, pam_envp))
 		status = AUTH_ERROR;
