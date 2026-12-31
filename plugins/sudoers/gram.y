@@ -205,7 +205,17 @@ static void propagate_cmndspec(struct cmndspec *cs, const struct cmndspec *prev)
 file		:	{
 			    ; /* empty file */
 			}
-		|	line
+		|	line {
+			    const struct alias *a =
+				alias_check_depth(&parsed_policy);
+			    if (a != NULL) {
+				sudoerserrorf(
+				    U_("too many levels of aliases in %s \"%s\", defined at %s:%d:%d"),
+				    alias_type_to_string(a->type), a->name,
+				    a->file, a->line, a->column);
+				YYABORT;
+			    }
+			}
 		;
 
 line		:	entry

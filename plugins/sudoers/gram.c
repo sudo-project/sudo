@@ -874,22 +874,22 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   205,   205,   208,   211,   212,   215,   218,   221,   229,
-     237,   243,   246,   249,   252,   255,   259,   263,   267,   271,
-     277,   280,   286,   289,   295,   296,   303,   312,   321,   331,
-     341,   353,   354,   359,   365,   382,   386,   392,   401,   409,
-     418,   427,   438,   439,   449,   513,   522,   531,   540,   551,
-     552,   559,   562,   576,   580,   586,   602,   624,   629,   633,
-     638,   643,   648,   653,   657,   662,   665,   670,   687,   699,
-     715,   733,   752,   753,   754,   755,   756,   757,   758,   759,
-     760,   761,   762,   765,   771,   774,   779,   784,   793,   802,
-     814,   819,   824,   829,   834,   841,   844,   847,   850,   853,
-     856,   859,   862,   865,   868,   871,   874,   877,   880,   883,
-     886,   889,   894,   908,   917,   938,   961,   962,   965,   965,
-     977,   980,   981,   988,   989,   992,   992,  1004,  1007,  1008,
-    1015,  1016,  1019,  1019,  1031,  1034,  1035,  1038,  1038,  1050,
-    1053,  1054,  1061,  1065,  1071,  1080,  1088,  1097,  1106,  1117,
-    1118,  1125,  1129,  1135,  1144,  1152
+       0,   205,   205,   208,   221,   222,   225,   228,   231,   239,
+     247,   253,   256,   259,   262,   265,   269,   273,   277,   281,
+     287,   290,   296,   299,   305,   306,   313,   322,   331,   341,
+     351,   363,   364,   369,   375,   392,   396,   402,   411,   419,
+     428,   437,   448,   449,   459,   523,   532,   541,   550,   561,
+     562,   569,   572,   586,   590,   596,   612,   634,   639,   643,
+     648,   653,   658,   663,   667,   672,   675,   680,   697,   709,
+     725,   743,   762,   763,   764,   765,   766,   767,   768,   769,
+     770,   771,   772,   775,   781,   784,   789,   794,   803,   812,
+     824,   829,   834,   839,   844,   851,   854,   857,   860,   863,
+     866,   869,   872,   875,   878,   881,   884,   887,   890,   893,
+     896,   899,   904,   918,   927,   948,   971,   972,   975,   975,
+     987,   990,   991,   998,   999,  1002,  1002,  1014,  1017,  1018,
+    1025,  1026,  1029,  1029,  1041,  1044,  1045,  1048,  1048,  1060,
+    1063,  1064,  1071,  1075,  1081,  1090,  1098,  1107,  1116,  1127,
+    1128,  1135,  1139,  1145,  1154,  1162
 };
 #endif
 
@@ -1654,24 +1654,40 @@ yyreduce:
 #line 1654 "gram.c"
     break;
 
-  case 6: /* entry: '\n'  */
-#line 215 "gram.y"
+  case 3: /* file: line  */
+#line 208 "gram.y"
                              {
-			    ; /* blank line */
-			}
-#line 1662 "gram.c"
-    break;
-
-  case 7: /* entry: error '\n'  */
-#line 218 "gram.y"
-                                   {
-			    yyerrok;
+			    const struct alias *a =
+				alias_check_depth(&parsed_policy);
+			    if (a != NULL) {
+				sudoerserrorf(
+				    U_("too many levels of aliases in %s \"%s\", defined at %s:%d:%d"),
+				    alias_type_to_string(a->type), a->name,
+				    a->file, a->line, a->column);
+				YYABORT;
+			    }
 			}
 #line 1670 "gram.c"
     break;
 
+  case 6: /* entry: '\n'  */
+#line 225 "gram.y"
+                             {
+			    ; /* blank line */
+			}
+#line 1678 "gram.c"
+    break;
+
+  case 7: /* entry: error '\n'  */
+#line 228 "gram.y"
+                                   {
+			    yyerrok;
+			}
+#line 1686 "gram.c"
+    break;
+
   case 8: /* entry: include  */
-#line 221 "gram.y"
+#line 231 "gram.y"
                                 {
 			    const bool success = push_include((yyvsp[0].string),
 				parsed_policy.ctx->user.shost, &parser_conf);
@@ -1680,11 +1696,11 @@ yyreduce:
 			    if (!success && !parser_conf.recovery)
 				YYERROR;
 			}
-#line 1683 "gram.c"
+#line 1699 "gram.c"
     break;
 
   case 9: /* entry: includedir  */
-#line 229 "gram.y"
+#line 239 "gram.y"
                                    {
 			    const bool success = push_includedir((yyvsp[0].string),
 				parsed_policy.ctx->user.shost, &parser_conf);
@@ -1693,143 +1709,143 @@ yyreduce:
 			    if (!success && !parser_conf.recovery)
 				YYERROR;
 			}
-#line 1696 "gram.c"
+#line 1712 "gram.c"
     break;
 
   case 10: /* entry: userlist privileges '\n'  */
-#line 237 "gram.y"
+#line 247 "gram.y"
                                                  {
 			    if (!add_userspec((yyvsp[-2].member), (yyvsp[-1].privilege))) {
 				sudoerserror(N_("unable to allocate memory"));
 				YYERROR;
 			    }
 			}
-#line 1707 "gram.c"
-    break;
-
-  case 11: /* entry: USERALIAS useraliases '\n'  */
-#line 243 "gram.y"
-                                                   {
-			    ;
-			}
-#line 1715 "gram.c"
-    break;
-
-  case 12: /* entry: HOSTALIAS hostaliases '\n'  */
-#line 246 "gram.y"
-                                                   {
-			    ;
-			}
 #line 1723 "gram.c"
     break;
 
-  case 13: /* entry: CMNDALIAS cmndaliases '\n'  */
-#line 249 "gram.y"
+  case 11: /* entry: USERALIAS useraliases '\n'  */
+#line 253 "gram.y"
                                                    {
 			    ;
 			}
 #line 1731 "gram.c"
     break;
 
-  case 14: /* entry: RUNASALIAS runasaliases '\n'  */
-#line 252 "gram.y"
-                                                     {
+  case 12: /* entry: HOSTALIAS hostaliases '\n'  */
+#line 256 "gram.y"
+                                                   {
 			    ;
 			}
 #line 1739 "gram.c"
     break;
 
+  case 13: /* entry: CMNDALIAS cmndaliases '\n'  */
+#line 259 "gram.y"
+                                                   {
+			    ;
+			}
+#line 1747 "gram.c"
+    break;
+
+  case 14: /* entry: RUNASALIAS runasaliases '\n'  */
+#line 262 "gram.y"
+                                                     {
+			    ;
+			}
+#line 1755 "gram.c"
+    break;
+
   case 15: /* entry: DEFAULTS defaults_list '\n'  */
-#line 255 "gram.y"
+#line 265 "gram.y"
                                                     {
 			    if (!add_defaults(DEFAULTS, NULL, (yyvsp[-1].defaults)))
 				YYERROR;
 			}
-#line 1748 "gram.c"
+#line 1764 "gram.c"
     break;
 
   case 16: /* entry: DEFAULTS_USER userlist defaults_list '\n'  */
-#line 259 "gram.y"
+#line 269 "gram.y"
                                                                   {
 			    if (!add_defaults(DEFAULTS_USER, (yyvsp[-2].member), (yyvsp[-1].defaults)))
 				YYERROR;
 			}
-#line 1757 "gram.c"
+#line 1773 "gram.c"
     break;
 
   case 17: /* entry: DEFAULTS_RUNAS userlist defaults_list '\n'  */
-#line 263 "gram.y"
+#line 273 "gram.y"
                                                                    {
 			    if (!add_defaults(DEFAULTS_RUNAS, (yyvsp[-2].member), (yyvsp[-1].defaults)))
 				YYERROR;
 			}
-#line 1766 "gram.c"
+#line 1782 "gram.c"
     break;
 
   case 18: /* entry: DEFAULTS_HOST hostlist defaults_list '\n'  */
-#line 267 "gram.y"
+#line 277 "gram.y"
                                                                   {
 			    if (!add_defaults(DEFAULTS_HOST, (yyvsp[-2].member), (yyvsp[-1].defaults)))
 				YYERROR;
 			}
-#line 1775 "gram.c"
+#line 1791 "gram.c"
     break;
 
   case 19: /* entry: DEFAULTS_CMND cmndlist defaults_list '\n'  */
-#line 271 "gram.y"
+#line 281 "gram.y"
                                                                   {
 			    if (!add_defaults(DEFAULTS_CMND, (yyvsp[-2].member), (yyvsp[-1].defaults)))
 				YYERROR;
 			}
-#line 1784 "gram.c"
+#line 1800 "gram.c"
     break;
 
   case 20: /* include: INCLUDE WORD '\n'  */
-#line 277 "gram.y"
+#line 287 "gram.y"
                                           {
 			    (yyval.string) = (yyvsp[-1].string);
 			}
-#line 1792 "gram.c"
+#line 1808 "gram.c"
     break;
 
   case 21: /* include: INCLUDE WORD error '\n'  */
-#line 280 "gram.y"
+#line 290 "gram.y"
                                                 {
 			    yyerrok;
 			    (yyval.string) = (yyvsp[-2].string);
 			}
-#line 1801 "gram.c"
+#line 1817 "gram.c"
     break;
 
   case 22: /* includedir: INCLUDEDIR WORD '\n'  */
-#line 286 "gram.y"
+#line 296 "gram.y"
                                              {
 			    (yyval.string) = (yyvsp[-1].string);
 			}
-#line 1809 "gram.c"
+#line 1825 "gram.c"
     break;
 
   case 23: /* includedir: INCLUDEDIR WORD error '\n'  */
-#line 289 "gram.y"
+#line 299 "gram.y"
                                                    {
 			    yyerrok;
 			    (yyval.string) = (yyvsp[-2].string);
 			}
-#line 1818 "gram.c"
+#line 1834 "gram.c"
     break;
 
   case 25: /* defaults_list: defaults_list ',' defaults_entry  */
-#line 296 "gram.y"
+#line 306 "gram.y"
                                                          {
 			    parser_leak_remove(LEAK_DEFAULTS, (yyvsp[0].defaults));
 			    HLTQ_CONCAT((yyvsp[-2].defaults), (yyvsp[0].defaults), entries);
 			    (yyval.defaults) = (yyvsp[-2].defaults);
 			}
-#line 1828 "gram.c"
+#line 1844 "gram.c"
     break;
 
   case 26: /* defaults_entry: DEFVAR  */
-#line 303 "gram.y"
+#line 313 "gram.y"
                                {
 			    (yyval.defaults) = new_default((yyvsp[0].string), NULL, true);
 			    if ((yyval.defaults) == NULL) {
@@ -1839,11 +1855,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DEFAULTS, (yyval.defaults));
 			}
-#line 1842 "gram.c"
+#line 1858 "gram.c"
     break;
 
   case 27: /* defaults_entry: '!' DEFVAR  */
-#line 312 "gram.y"
+#line 322 "gram.y"
                                    {
 			    (yyval.defaults) = new_default((yyvsp[0].string), NULL, false);
 			    if ((yyval.defaults) == NULL) {
@@ -1853,11 +1869,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DEFAULTS, (yyval.defaults));
 			}
-#line 1856 "gram.c"
+#line 1872 "gram.c"
     break;
 
   case 28: /* defaults_entry: DEFVAR '=' WORD  */
-#line 321 "gram.y"
+#line 331 "gram.y"
                                         {
 			    (yyval.defaults) = new_default((yyvsp[-2].string), (yyvsp[0].string), true);
 			    if ((yyval.defaults) == NULL) {
@@ -1868,11 +1884,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DEFAULTS, (yyval.defaults));
 			}
-#line 1871 "gram.c"
+#line 1887 "gram.c"
     break;
 
   case 29: /* defaults_entry: DEFVAR '+' WORD  */
-#line 331 "gram.y"
+#line 341 "gram.y"
                                         {
 			    (yyval.defaults) = new_default((yyvsp[-2].string), (yyvsp[0].string), '+');
 			    if ((yyval.defaults) == NULL) {
@@ -1883,11 +1899,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DEFAULTS, (yyval.defaults));
 			}
-#line 1886 "gram.c"
+#line 1902 "gram.c"
     break;
 
   case 30: /* defaults_entry: DEFVAR '-' WORD  */
-#line 341 "gram.y"
+#line 351 "gram.y"
                                         {
 			    (yyval.defaults) = new_default((yyvsp[-2].string), (yyvsp[0].string), '-');
 			    if ((yyval.defaults) == NULL) {
@@ -1898,30 +1914,30 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DEFAULTS, (yyval.defaults));
 			}
-#line 1901 "gram.c"
+#line 1917 "gram.c"
     break;
 
   case 32: /* privileges: privileges ':' privilege  */
-#line 354 "gram.y"
+#line 364 "gram.y"
                                                  {
 			    parser_leak_remove(LEAK_PRIVILEGE, (yyvsp[0].privilege));
 			    HLTQ_CONCAT((yyvsp[-2].privilege), (yyvsp[0].privilege), entries);
 			    (yyval.privilege) = (yyvsp[-2].privilege);
 			}
-#line 1911 "gram.c"
+#line 1927 "gram.c"
     break;
 
   case 33: /* privileges: privileges ':' error  */
-#line 359 "gram.y"
+#line 369 "gram.y"
                                              {
 			    yyerrok;
 			    (yyval.privilege) = (yyvsp[-2].privilege);
 			}
-#line 1920 "gram.c"
+#line 1936 "gram.c"
     break;
 
   case 34: /* privilege: hostlist '=' cmndspeclist  */
-#line 365 "gram.y"
+#line 375 "gram.y"
                                                   {
 			    struct privilege *p = calloc(1, sizeof(*p));
 			    if (p == NULL) {
@@ -1937,29 +1953,29 @@ yyreduce:
 			    HLTQ_INIT(p, entries);
 			    (yyval.privilege) = p;
 			}
-#line 1940 "gram.c"
+#line 1956 "gram.c"
     break;
 
   case 35: /* ophost: host  */
-#line 382 "gram.y"
+#line 392 "gram.y"
                              {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = false;
 			}
-#line 1949 "gram.c"
+#line 1965 "gram.c"
     break;
 
   case 36: /* ophost: '!' host  */
-#line 386 "gram.y"
+#line 396 "gram.y"
                                  {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = true;
 			}
-#line 1958 "gram.c"
+#line 1974 "gram.c"
     break;
 
   case 37: /* host: ALIAS  */
-#line 392 "gram.y"
+#line 402 "gram.y"
                               {
 			    (yyval.member) = new_member((yyvsp[0].string), ALIAS);
 			    if ((yyval.member) == NULL) {
@@ -1969,11 +1985,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 1972 "gram.c"
+#line 1988 "gram.c"
     break;
 
   case 38: /* host: ALL  */
-#line 401 "gram.y"
+#line 411 "gram.y"
                             {
 			    (yyval.member) = new_member(NULL, ALL);
 			    if ((yyval.member) == NULL) {
@@ -1982,11 +1998,11 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 1985 "gram.c"
+#line 2001 "gram.c"
     break;
 
   case 39: /* host: NETGROUP  */
-#line 409 "gram.y"
+#line 419 "gram.y"
                                  {
 			    (yyval.member) = new_member((yyvsp[0].string), NETGROUP);
 			    if ((yyval.member) == NULL) {
@@ -1996,11 +2012,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 1999 "gram.c"
+#line 2015 "gram.c"
     break;
 
   case 40: /* host: NTWKADDR  */
-#line 418 "gram.y"
+#line 428 "gram.y"
                                  {
 			    (yyval.member) = new_member((yyvsp[0].string), NTWKADDR);
 			    if ((yyval.member) == NULL) {
@@ -2010,11 +2026,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 2013 "gram.c"
+#line 2029 "gram.c"
     break;
 
   case 41: /* host: WORD  */
-#line 427 "gram.y"
+#line 437 "gram.y"
                              {
 			    (yyval.member) = new_member((yyvsp[0].string), WORD);
 			    if ((yyval.member) == NULL) {
@@ -2024,11 +2040,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 2027 "gram.c"
+#line 2043 "gram.c"
     break;
 
   case 43: /* cmndspeclist: cmndspeclist ',' cmndspec  */
-#line 439 "gram.y"
+#line 449 "gram.y"
                                                   {
 			    const struct cmndspec *prev =
 				HLTQ_LAST((yyvsp[-2].cmndspec), cmndspec, entries);
@@ -2037,11 +2053,11 @@ yyreduce:
 			    HLTQ_CONCAT((yyvsp[-2].cmndspec), (yyvsp[0].cmndspec), entries);
 			    (yyval.cmndspec) = (yyvsp[-2].cmndspec);
 			}
-#line 2040 "gram.c"
+#line 2056 "gram.c"
     break;
 
   case 44: /* cmndspec: runasspec options cmndtag digcmnd  */
-#line 449 "gram.y"
+#line 459 "gram.y"
                                                           {
 			    struct cmndspec *cs = calloc(1, sizeof(*cs));
 			    if (cs == NULL) {
@@ -2104,11 +2120,11 @@ yyreduce:
 				cs->tags.setenv = IMPLIED;
 			    (yyval.cmndspec) = cs;
 			}
-#line 2107 "gram.c"
+#line 2123 "gram.c"
     break;
 
   case 45: /* digestspec: SHA224_TOK ':' DIGEST  */
-#line 513 "gram.y"
+#line 523 "gram.y"
                                               {
 			    (yyval.digest) = new_digest(SUDO_DIGEST_SHA224, (yyvsp[0].string));
 			    if ((yyval.digest) == NULL) {
@@ -2118,11 +2134,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DIGEST, (yyval.digest));
 			}
-#line 2121 "gram.c"
+#line 2137 "gram.c"
     break;
 
   case 46: /* digestspec: SHA256_TOK ':' DIGEST  */
-#line 522 "gram.y"
+#line 532 "gram.y"
                                               {
 			    (yyval.digest) = new_digest(SUDO_DIGEST_SHA256, (yyvsp[0].string));
 			    if ((yyval.digest) == NULL) {
@@ -2132,11 +2148,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DIGEST, (yyval.digest));
 			}
-#line 2135 "gram.c"
+#line 2151 "gram.c"
     break;
 
   case 47: /* digestspec: SHA384_TOK ':' DIGEST  */
-#line 531 "gram.y"
+#line 541 "gram.y"
                                               {
 			    (yyval.digest) = new_digest(SUDO_DIGEST_SHA384, (yyvsp[0].string));
 			    if ((yyval.digest) == NULL) {
@@ -2146,11 +2162,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DIGEST, (yyval.digest));
 			}
-#line 2149 "gram.c"
+#line 2165 "gram.c"
     break;
 
   case 48: /* digestspec: SHA512_TOK ':' DIGEST  */
-#line 540 "gram.y"
+#line 550 "gram.y"
                                               {
 			    (yyval.digest) = new_digest(SUDO_DIGEST_SHA512, (yyvsp[0].string));
 			    if ((yyval.digest) == NULL) {
@@ -2160,29 +2176,29 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_DIGEST, (yyval.digest));
 			}
-#line 2163 "gram.c"
+#line 2179 "gram.c"
     break;
 
   case 50: /* digestlist: digestlist ',' digestspec  */
-#line 552 "gram.y"
+#line 562 "gram.y"
                                                   {
 			    parser_leak_remove(LEAK_DIGEST, (yyvsp[0].digest));
 			    HLTQ_CONCAT((yyvsp[-2].digest), (yyvsp[0].digest), entries);
 			    (yyval.digest) = (yyvsp[-2].digest);
 			}
-#line 2173 "gram.c"
+#line 2189 "gram.c"
     break;
 
   case 51: /* digcmnd: opcmnd  */
-#line 559 "gram.y"
+#line 569 "gram.y"
                                {
 			    (yyval.member) = (yyvsp[0].member);
 			}
-#line 2181 "gram.c"
+#line 2197 "gram.c"
     break;
 
   case 52: /* digcmnd: digestlist opcmnd  */
-#line 562 "gram.y"
+#line 572 "gram.y"
                                           {
 			    struct sudo_command *c =
 				(struct sudo_command *) (yyvsp[0].member)->name;
@@ -2195,29 +2211,29 @@ yyreduce:
 			    HLTQ_TO_TAILQ(&c->digests, (yyvsp[-1].digest), entries);
 			    (yyval.member) = (yyvsp[0].member);
 			}
-#line 2198 "gram.c"
+#line 2214 "gram.c"
     break;
 
   case 53: /* opcmnd: cmnd  */
-#line 576 "gram.y"
+#line 586 "gram.y"
                              {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = false;
 			}
-#line 2207 "gram.c"
+#line 2223 "gram.c"
     break;
 
   case 54: /* opcmnd: '!' cmnd  */
-#line 580 "gram.y"
+#line 590 "gram.y"
                                  {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = true;
 			}
-#line 2216 "gram.c"
+#line 2232 "gram.c"
     break;
 
   case 55: /* chdirspec: CWD '=' WORD  */
-#line 586 "gram.y"
+#line 596 "gram.y"
                                      {
 			    if ((yyvsp[0].string)[0] != '/' && (yyvsp[0].string)[0] != '~') {
 				if (strcmp((yyvsp[0].string), "*") != 0) {
@@ -2232,11 +2248,11 @@ yyreduce:
 			    }
 			    (yyval.string) = (yyvsp[0].string);
 			}
-#line 2235 "gram.c"
+#line 2251 "gram.c"
     break;
 
   case 56: /* chrootspec: CHROOT '=' WORD  */
-#line 602 "gram.y"
+#line 612 "gram.y"
                                         {
 			    if ((yyvsp[0].string)[0] != '/' && (yyvsp[0].string)[0] != '~') {
 				if (strcmp((yyvsp[0].string), "*") != 0) {
@@ -2257,91 +2273,91 @@ yyreduce:
 			    }
 			    (yyval.string) = (yyvsp[0].string);
 			}
-#line 2260 "gram.c"
-    break;
-
-  case 57: /* timeoutspec: CMND_TIMEOUT '=' WORD  */
-#line 624 "gram.y"
-                                              {
-			    (yyval.string) = (yyvsp[0].string);
-			}
-#line 2268 "gram.c"
-    break;
-
-  case 58: /* notbeforespec: NOTBEFORE '=' WORD  */
-#line 629 "gram.y"
-                                           {
-			    (yyval.string) = (yyvsp[0].string);
-			}
 #line 2276 "gram.c"
     break;
 
-  case 59: /* notafterspec: NOTAFTER '=' WORD  */
-#line 633 "gram.y"
-                                          {
+  case 57: /* timeoutspec: CMND_TIMEOUT '=' WORD  */
+#line 634 "gram.y"
+                                              {
 			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2284 "gram.c"
     break;
 
-  case 60: /* rolespec: ROLE '=' WORD  */
-#line 638 "gram.y"
-                                      {
+  case 58: /* notbeforespec: NOTBEFORE '=' WORD  */
+#line 639 "gram.y"
+                                           {
 			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2292 "gram.c"
     break;
 
-  case 61: /* typespec: TYPE '=' WORD  */
+  case 59: /* notafterspec: NOTAFTER '=' WORD  */
 #line 643 "gram.y"
-                                      {
+                                          {
 			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2300 "gram.c"
     break;
 
-  case 62: /* apparmor_profilespec: APPARMOR_PROFILE '=' WORD  */
+  case 60: /* rolespec: ROLE '=' WORD  */
 #line 648 "gram.y"
-                                                          {
-				(yyval.string) = (yyvsp[0].string);
+                                      {
+			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2308 "gram.c"
     break;
 
-  case 63: /* privsspec: PRIVS '=' WORD  */
+  case 61: /* typespec: TYPE '=' WORD  */
 #line 653 "gram.y"
-                                       {
+                                      {
 			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2316 "gram.c"
     break;
 
-  case 64: /* limitprivsspec: LIMITPRIVS '=' WORD  */
-#line 657 "gram.y"
-                                            {
-			    (yyval.string) = (yyvsp[0].string);
+  case 62: /* apparmor_profilespec: APPARMOR_PROFILE '=' WORD  */
+#line 658 "gram.y"
+                                                          {
+				(yyval.string) = (yyvsp[0].string);
 			}
 #line 2324 "gram.c"
     break;
 
-  case 65: /* runasspec: %empty  */
-#line 662 "gram.y"
-                                    {
-			    (yyval.runas) = NULL;
+  case 63: /* privsspec: PRIVS '=' WORD  */
+#line 663 "gram.y"
+                                       {
+			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2332 "gram.c"
     break;
 
-  case 66: /* runasspec: '(' runaslist ')'  */
-#line 665 "gram.y"
-                                          {
-			    (yyval.runas) = (yyvsp[-1].runas);
+  case 64: /* limitprivsspec: LIMITPRIVS '=' WORD  */
+#line 667 "gram.y"
+                                            {
+			    (yyval.string) = (yyvsp[0].string);
 			}
 #line 2340 "gram.c"
     break;
 
+  case 65: /* runasspec: %empty  */
+#line 672 "gram.y"
+                                    {
+			    (yyval.runas) = NULL;
+			}
+#line 2348 "gram.c"
+    break;
+
+  case 66: /* runasspec: '(' runaslist ')'  */
+#line 675 "gram.y"
+                                          {
+			    (yyval.runas) = (yyvsp[-1].runas);
+			}
+#line 2356 "gram.c"
+    break;
+
   case 67: /* runaslist: %empty  */
-#line 670 "gram.y"
+#line 680 "gram.y"
                                     {
 			    /* User may run command as themselves. */
 			    (yyval.runas) = calloc(1, sizeof(struct runascontainer));
@@ -2359,11 +2375,11 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_RUNAS, (yyval.runas));
 			}
-#line 2362 "gram.c"
+#line 2378 "gram.c"
     break;
 
   case 68: /* runaslist: userlist  */
-#line 687 "gram.y"
+#line 697 "gram.y"
                                  {
 			    /* User may run command as a user in userlist. */
 			    (yyval.runas) = calloc(1, sizeof(struct runascontainer));
@@ -2376,11 +2392,11 @@ yyreduce:
 			    (yyval.runas)->runasusers = (yyvsp[0].member);
 			    /* $$->runasgroups = NULL; */
 			}
-#line 2379 "gram.c"
+#line 2395 "gram.c"
     break;
 
   case 69: /* runaslist: userlist ':' grouplist  */
-#line 699 "gram.y"
+#line 709 "gram.y"
                                                {
 			    /*
 			     * User may run command as a user in userlist
@@ -2397,11 +2413,11 @@ yyreduce:
 			    (yyval.runas)->runasusers = (yyvsp[-2].member);
 			    (yyval.runas)->runasgroups = (yyvsp[0].member);
 			}
-#line 2400 "gram.c"
+#line 2416 "gram.c"
     break;
 
   case 70: /* runaslist: ':' grouplist  */
-#line 715 "gram.y"
+#line 725 "gram.y"
                                       {
 			    /* User may run command as a group in grouplist. */
 			    (yyval.runas) = calloc(1, sizeof(struct runascontainer));
@@ -2420,11 +2436,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			    (yyval.runas)->runasgroups = (yyvsp[0].member);
 			}
-#line 2423 "gram.c"
+#line 2439 "gram.c"
     break;
 
   case 71: /* runaslist: ':'  */
-#line 733 "gram.y"
+#line 743 "gram.y"
                             {
 			    /* User may run command as themselves. */
 			    (yyval.runas) = calloc(1, sizeof(struct runascontainer));
@@ -2442,114 +2458,114 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_RUNAS, (yyval.runas));
 			}
-#line 2445 "gram.c"
+#line 2461 "gram.c"
     break;
 
   case 72: /* reserved_word: ALL  */
-#line 752 "gram.y"
+#line 762 "gram.y"
                                         { (yyval.cstring) = "ALL"; }
-#line 2451 "gram.c"
+#line 2467 "gram.c"
     break;
 
   case 73: /* reserved_word: CHROOT  */
-#line 753 "gram.y"
+#line 763 "gram.y"
                                         { (yyval.cstring) = "CHROOT"; }
-#line 2457 "gram.c"
+#line 2473 "gram.c"
     break;
 
   case 74: /* reserved_word: CWD  */
-#line 754 "gram.y"
+#line 764 "gram.y"
                                         { (yyval.cstring) = "CWD"; }
-#line 2463 "gram.c"
+#line 2479 "gram.c"
     break;
 
   case 75: /* reserved_word: CMND_TIMEOUT  */
-#line 755 "gram.y"
+#line 765 "gram.y"
                                         { (yyval.cstring) = "CMND_TIMEOUT"; }
-#line 2469 "gram.c"
+#line 2485 "gram.c"
     break;
 
   case 76: /* reserved_word: NOTBEFORE  */
-#line 756 "gram.y"
+#line 766 "gram.y"
                                         { (yyval.cstring) = "NOTBEFORE"; }
-#line 2475 "gram.c"
+#line 2491 "gram.c"
     break;
 
   case 77: /* reserved_word: NOTAFTER  */
-#line 757 "gram.y"
+#line 767 "gram.y"
                                         { (yyval.cstring) = "NOTAFTER"; }
-#line 2481 "gram.c"
+#line 2497 "gram.c"
     break;
 
   case 78: /* reserved_word: ROLE  */
-#line 758 "gram.y"
+#line 768 "gram.y"
                                         { (yyval.cstring) = "ROLE"; }
-#line 2487 "gram.c"
+#line 2503 "gram.c"
     break;
 
   case 79: /* reserved_word: TYPE  */
-#line 759 "gram.y"
+#line 769 "gram.y"
                                         { (yyval.cstring) = "TYPE"; }
-#line 2493 "gram.c"
+#line 2509 "gram.c"
     break;
 
   case 80: /* reserved_word: PRIVS  */
-#line 760 "gram.y"
+#line 770 "gram.y"
                                         { (yyval.cstring) = "PRIVS"; }
-#line 2499 "gram.c"
+#line 2515 "gram.c"
     break;
 
   case 81: /* reserved_word: LIMITPRIVS  */
-#line 761 "gram.y"
+#line 771 "gram.y"
                                         { (yyval.cstring) = "LIMITPRIVS"; }
-#line 2505 "gram.c"
+#line 2521 "gram.c"
     break;
 
   case 82: /* reserved_word: APPARMOR_PROFILE  */
-#line 762 "gram.y"
+#line 772 "gram.y"
                                          { (yyval.cstring) = "APPARMOR_PROFILE"; }
-#line 2511 "gram.c"
+#line 2527 "gram.c"
     break;
 
   case 83: /* reserved_alias: reserved_word  */
-#line 765 "gram.y"
+#line 775 "gram.y"
                                       {
 			    sudoerserrorf(U_("syntax error, reserved word %s used as an alias name"), (yyvsp[0].cstring));
 			    YYERROR;
 			}
-#line 2520 "gram.c"
+#line 2536 "gram.c"
     break;
 
   case 84: /* options: %empty  */
-#line 771 "gram.y"
+#line 781 "gram.y"
                                     {
 			    init_options(&(yyval.options));
 			}
-#line 2528 "gram.c"
+#line 2544 "gram.c"
     break;
 
   case 85: /* options: options chdirspec  */
-#line 774 "gram.y"
+#line 784 "gram.y"
                                           {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).runcwd);
 			    free((yyval.options).runcwd);
 			    (yyval.options).runcwd = (yyvsp[0].string);
 			}
-#line 2538 "gram.c"
+#line 2554 "gram.c"
     break;
 
   case 86: /* options: options chrootspec  */
-#line 779 "gram.y"
+#line 789 "gram.y"
                                            {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).runchroot);
 			    free((yyval.options).runchroot);
 			    (yyval.options).runchroot = (yyvsp[0].string);
 			}
-#line 2548 "gram.c"
+#line 2564 "gram.c"
     break;
 
   case 87: /* options: options notbeforespec  */
-#line 784 "gram.y"
+#line 794 "gram.y"
                                               {
 			    (yyval.options).notbefore = parse_gentime((yyvsp[0].string));
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
@@ -2559,11 +2575,11 @@ yyreduce:
 				YYERROR;
 			    }
 			}
-#line 2562 "gram.c"
+#line 2578 "gram.c"
     break;
 
   case 88: /* options: options notafterspec  */
-#line 793 "gram.y"
+#line 803 "gram.y"
                                              {
 			    (yyval.options).notafter = parse_gentime((yyvsp[0].string));
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
@@ -2573,11 +2589,11 @@ yyreduce:
 				YYERROR;
 			    }
 			}
-#line 2576 "gram.c"
+#line 2592 "gram.c"
     break;
 
   case 89: /* options: options timeoutspec  */
-#line 802 "gram.y"
+#line 812 "gram.y"
                                             {
 			    (yyval.options).timeout = parse_timeout((yyvsp[0].string));
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
@@ -2590,197 +2606,197 @@ yyreduce:
 				YYERROR;
 			    }
 			}
-#line 2593 "gram.c"
+#line 2609 "gram.c"
     break;
 
   case 90: /* options: options rolespec  */
-#line 814 "gram.y"
+#line 824 "gram.y"
                                          {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).role);
 			    free((yyval.options).role);
 			    (yyval.options).role = (yyvsp[0].string);
 			}
-#line 2603 "gram.c"
+#line 2619 "gram.c"
     break;
 
   case 91: /* options: options typespec  */
-#line 819 "gram.y"
+#line 829 "gram.y"
                                          {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).type);
 			    free((yyval.options).type);
 			    (yyval.options).type = (yyvsp[0].string);
 			}
-#line 2613 "gram.c"
+#line 2629 "gram.c"
     break;
 
   case 92: /* options: options apparmor_profilespec  */
-#line 824 "gram.y"
+#line 834 "gram.y"
                                                      {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).apparmor_profile);
 			    free((yyval.options).apparmor_profile);
 			    (yyval.options).apparmor_profile = (yyvsp[0].string);
 			}
-#line 2623 "gram.c"
+#line 2639 "gram.c"
     break;
 
   case 93: /* options: options privsspec  */
-#line 829 "gram.y"
+#line 839 "gram.y"
                                           {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).privs);
 			    free((yyval.options).privs);
 			    (yyval.options).privs = (yyvsp[0].string);
 			}
-#line 2633 "gram.c"
+#line 2649 "gram.c"
     break;
 
   case 94: /* options: options limitprivsspec  */
-#line 834 "gram.y"
+#line 844 "gram.y"
                                                {
 			    parser_leak_remove(LEAK_PTR, (yyval.options).limitprivs);
 			    free((yyval.options).limitprivs);
 			    (yyval.options).limitprivs = (yyvsp[0].string);
 			}
-#line 2643 "gram.c"
-    break;
-
-  case 95: /* cmndtag: %empty  */
-#line 841 "gram.y"
-                                    {
-			    TAGS_INIT(&(yyval.tag));
-			}
-#line 2651 "gram.c"
-    break;
-
-  case 96: /* cmndtag: cmndtag NOPASSWD  */
-#line 844 "gram.y"
-                                         {
-			    (yyval.tag).nopasswd = true;
-			}
 #line 2659 "gram.c"
     break;
 
-  case 97: /* cmndtag: cmndtag PASSWD  */
-#line 847 "gram.y"
-                                       {
-			    (yyval.tag).nopasswd = false;
+  case 95: /* cmndtag: %empty  */
+#line 851 "gram.y"
+                                    {
+			    TAGS_INIT(&(yyval.tag));
 			}
 #line 2667 "gram.c"
     break;
 
-  case 98: /* cmndtag: cmndtag NOEXEC  */
-#line 850 "gram.y"
-                                       {
-			    (yyval.tag).noexec = true;
+  case 96: /* cmndtag: cmndtag NOPASSWD  */
+#line 854 "gram.y"
+                                         {
+			    (yyval.tag).nopasswd = true;
 			}
 #line 2675 "gram.c"
     break;
 
-  case 99: /* cmndtag: cmndtag EXEC  */
-#line 853 "gram.y"
-                                     {
-			    (yyval.tag).noexec = false;
+  case 97: /* cmndtag: cmndtag PASSWD  */
+#line 857 "gram.y"
+                                       {
+			    (yyval.tag).nopasswd = false;
 			}
 #line 2683 "gram.c"
     break;
 
-  case 100: /* cmndtag: cmndtag INTERCEPT  */
-#line 856 "gram.y"
-                                          {
-			    (yyval.tag).intercept = true;
+  case 98: /* cmndtag: cmndtag NOEXEC  */
+#line 860 "gram.y"
+                                       {
+			    (yyval.tag).noexec = true;
 			}
 #line 2691 "gram.c"
     break;
 
-  case 101: /* cmndtag: cmndtag NOINTERCEPT  */
-#line 859 "gram.y"
-                                            {
-			    (yyval.tag).intercept = false;
+  case 99: /* cmndtag: cmndtag EXEC  */
+#line 863 "gram.y"
+                                     {
+			    (yyval.tag).noexec = false;
 			}
 #line 2699 "gram.c"
     break;
 
-  case 102: /* cmndtag: cmndtag SETENV  */
-#line 862 "gram.y"
-                                       {
-			    (yyval.tag).setenv = true;
+  case 100: /* cmndtag: cmndtag INTERCEPT  */
+#line 866 "gram.y"
+                                          {
+			    (yyval.tag).intercept = true;
 			}
 #line 2707 "gram.c"
     break;
 
-  case 103: /* cmndtag: cmndtag NOSETENV  */
-#line 865 "gram.y"
-                                         {
-			    (yyval.tag).setenv = false;
+  case 101: /* cmndtag: cmndtag NOINTERCEPT  */
+#line 869 "gram.y"
+                                            {
+			    (yyval.tag).intercept = false;
 			}
 #line 2715 "gram.c"
     break;
 
-  case 104: /* cmndtag: cmndtag LOG_INPUT  */
-#line 868 "gram.y"
-                                          {
-			    (yyval.tag).log_input = true;
+  case 102: /* cmndtag: cmndtag SETENV  */
+#line 872 "gram.y"
+                                       {
+			    (yyval.tag).setenv = true;
 			}
 #line 2723 "gram.c"
     break;
 
-  case 105: /* cmndtag: cmndtag NOLOG_INPUT  */
-#line 871 "gram.y"
-                                            {
-			    (yyval.tag).log_input = false;
+  case 103: /* cmndtag: cmndtag NOSETENV  */
+#line 875 "gram.y"
+                                         {
+			    (yyval.tag).setenv = false;
 			}
 #line 2731 "gram.c"
     break;
 
-  case 106: /* cmndtag: cmndtag LOG_OUTPUT  */
-#line 874 "gram.y"
-                                           {
-			    (yyval.tag).log_output = true;
+  case 104: /* cmndtag: cmndtag LOG_INPUT  */
+#line 878 "gram.y"
+                                          {
+			    (yyval.tag).log_input = true;
 			}
 #line 2739 "gram.c"
     break;
 
-  case 107: /* cmndtag: cmndtag NOLOG_OUTPUT  */
-#line 877 "gram.y"
-                                             {
-			    (yyval.tag).log_output = false;
+  case 105: /* cmndtag: cmndtag NOLOG_INPUT  */
+#line 881 "gram.y"
+                                            {
+			    (yyval.tag).log_input = false;
 			}
 #line 2747 "gram.c"
     break;
 
-  case 108: /* cmndtag: cmndtag FOLLOWLNK  */
-#line 880 "gram.y"
-                                          {
-			    (yyval.tag).follow = true;
+  case 106: /* cmndtag: cmndtag LOG_OUTPUT  */
+#line 884 "gram.y"
+                                           {
+			    (yyval.tag).log_output = true;
 			}
 #line 2755 "gram.c"
     break;
 
-  case 109: /* cmndtag: cmndtag NOFOLLOWLNK  */
-#line 883 "gram.y"
-                                            {
-			    (yyval.tag).follow = false;
+  case 107: /* cmndtag: cmndtag NOLOG_OUTPUT  */
+#line 887 "gram.y"
+                                             {
+			    (yyval.tag).log_output = false;
 			}
 #line 2763 "gram.c"
     break;
 
-  case 110: /* cmndtag: cmndtag MAIL  */
-#line 886 "gram.y"
-                                     {
-			    (yyval.tag).send_mail = true;
+  case 108: /* cmndtag: cmndtag FOLLOWLNK  */
+#line 890 "gram.y"
+                                          {
+			    (yyval.tag).follow = true;
 			}
 #line 2771 "gram.c"
     break;
 
-  case 111: /* cmndtag: cmndtag NOMAIL  */
-#line 889 "gram.y"
-                                       {
-			    (yyval.tag).send_mail = false;
+  case 109: /* cmndtag: cmndtag NOFOLLOWLNK  */
+#line 893 "gram.y"
+                                            {
+			    (yyval.tag).follow = false;
 			}
 #line 2779 "gram.c"
     break;
 
+  case 110: /* cmndtag: cmndtag MAIL  */
+#line 896 "gram.y"
+                                     {
+			    (yyval.tag).send_mail = true;
+			}
+#line 2787 "gram.c"
+    break;
+
+  case 111: /* cmndtag: cmndtag NOMAIL  */
+#line 899 "gram.y"
+                                       {
+			    (yyval.tag).send_mail = false;
+			}
+#line 2795 "gram.c"
+    break;
+
   case 112: /* cmnd: ALL  */
-#line 894 "gram.y"
+#line 904 "gram.y"
                             {
 			    struct sudo_command *c;
 
@@ -2795,11 +2811,11 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 2798 "gram.c"
+#line 2814 "gram.c"
     break;
 
   case 113: /* cmnd: ALIAS  */
-#line 908 "gram.y"
+#line 918 "gram.y"
                               {
 			    (yyval.member) = new_member((yyvsp[0].string), ALIAS);
 			    if ((yyval.member) == NULL) {
@@ -2809,11 +2825,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 2812 "gram.c"
+#line 2828 "gram.c"
     break;
 
   case 114: /* cmnd: COMMAND  */
-#line 917 "gram.y"
+#line 927 "gram.y"
                                 {
 			    struct sudo_command *c;
 
@@ -2835,11 +2851,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].command).args);
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 2838 "gram.c"
+#line 2854 "gram.c"
     break;
 
   case 115: /* cmnd: WORD  */
-#line 938 "gram.y"
+#line 948 "gram.y"
                              {
 			    if (strcmp((yyvsp[0].string), "list") == 0) {
 				struct sudo_command *c;
@@ -2861,20 +2877,20 @@ yyreduce:
 				YYERROR;
 			    }
 			}
-#line 2864 "gram.c"
+#line 2880 "gram.c"
     break;
 
   case 118: /* $@1: %empty  */
-#line 965 "gram.y"
+#line 975 "gram.y"
                               {
 			    alias_line = this_lineno;
 			    alias_column = (int)sudolinebuf.toke_start + 1;
 			}
-#line 2873 "gram.c"
+#line 2889 "gram.c"
     break;
 
   case 119: /* hostalias: ALIAS $@1 '=' hostlist  */
-#line 968 "gram.y"
+#line 978 "gram.y"
                                        {
 			    if (!alias_add(&parsed_policy, (yyvsp[-3].string), HOSTALIAS,
 				sudoers, alias_line, alias_column, (yyvsp[0].member))) {
@@ -2884,30 +2900,30 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[-3].string));
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			}
-#line 2887 "gram.c"
+#line 2903 "gram.c"
     break;
 
   case 122: /* hostlist: hostlist ',' ophost  */
-#line 981 "gram.y"
+#line 991 "gram.y"
                                             {
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			    HLTQ_CONCAT((yyvsp[-2].member), (yyvsp[0].member), entries);
 			    (yyval.member) = (yyvsp[-2].member);
 			}
-#line 2897 "gram.c"
+#line 2913 "gram.c"
     break;
 
   case 125: /* $@2: %empty  */
-#line 992 "gram.y"
+#line 1002 "gram.y"
                               {
 			    alias_line = this_lineno;
 			    alias_column = (int)sudolinebuf.toke_start + 1;
 			}
-#line 2906 "gram.c"
+#line 2922 "gram.c"
     break;
 
   case 126: /* cmndalias: ALIAS $@2 '=' cmndlist  */
-#line 995 "gram.y"
+#line 1005 "gram.y"
                                        {
 			    if (!alias_add(&parsed_policy, (yyvsp[-3].string), CMNDALIAS,
 				sudoers, alias_line, alias_column, (yyvsp[0].member))) {
@@ -2917,30 +2933,30 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[-3].string));
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			}
-#line 2920 "gram.c"
+#line 2936 "gram.c"
     break;
 
   case 129: /* cmndlist: cmndlist ',' digcmnd  */
-#line 1008 "gram.y"
+#line 1018 "gram.y"
                                              {
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			    HLTQ_CONCAT((yyvsp[-2].member), (yyvsp[0].member), entries);
 			    (yyval.member) = (yyvsp[-2].member);
 			}
-#line 2930 "gram.c"
+#line 2946 "gram.c"
     break;
 
   case 132: /* $@3: %empty  */
-#line 1019 "gram.y"
+#line 1029 "gram.y"
                               {
 			    alias_line = this_lineno;
 			    alias_column = (int)sudolinebuf.toke_start + 1;
 			}
-#line 2939 "gram.c"
+#line 2955 "gram.c"
     break;
 
   case 133: /* runasalias: ALIAS $@3 '=' userlist  */
-#line 1022 "gram.y"
+#line 1032 "gram.y"
                                        {
 			    if (!alias_add(&parsed_policy, (yyvsp[-3].string), RUNASALIAS,
 				sudoers, alias_line, alias_column, (yyvsp[0].member))) {
@@ -2950,20 +2966,20 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[-3].string));
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			}
-#line 2953 "gram.c"
+#line 2969 "gram.c"
     break;
 
   case 137: /* $@4: %empty  */
-#line 1038 "gram.y"
+#line 1048 "gram.y"
                               {
 			    alias_line = this_lineno;
 			    alias_column = (int)sudolinebuf.toke_start + 1;
 			}
-#line 2962 "gram.c"
+#line 2978 "gram.c"
     break;
 
   case 138: /* useralias: ALIAS $@4 '=' userlist  */
-#line 1041 "gram.y"
+#line 1051 "gram.y"
                                        {
 			    if (!alias_add(&parsed_policy, (yyvsp[-3].string), USERALIAS,
 				sudoers, alias_line, alias_column, (yyvsp[0].member))) {
@@ -2973,39 +2989,39 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[-3].string));
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			}
-#line 2976 "gram.c"
+#line 2992 "gram.c"
     break;
 
   case 141: /* userlist: userlist ',' opuser  */
-#line 1054 "gram.y"
+#line 1064 "gram.y"
                                             {
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			    HLTQ_CONCAT((yyvsp[-2].member), (yyvsp[0].member), entries);
 			    (yyval.member) = (yyvsp[-2].member);
 			}
-#line 2986 "gram.c"
+#line 3002 "gram.c"
     break;
 
   case 142: /* opuser: user  */
-#line 1061 "gram.y"
+#line 1071 "gram.y"
                              {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = false;
 			}
-#line 2995 "gram.c"
+#line 3011 "gram.c"
     break;
 
   case 143: /* opuser: '!' user  */
-#line 1065 "gram.y"
+#line 1075 "gram.y"
                                  {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = true;
 			}
-#line 3004 "gram.c"
+#line 3020 "gram.c"
     break;
 
   case 144: /* user: ALIAS  */
-#line 1071 "gram.y"
+#line 1081 "gram.y"
                               {
 			    (yyval.member) = new_member((yyvsp[0].string), ALIAS);
 			    if ((yyval.member) == NULL) {
@@ -3015,11 +3031,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3018 "gram.c"
+#line 3034 "gram.c"
     break;
 
   case 145: /* user: ALL  */
-#line 1080 "gram.y"
+#line 1090 "gram.y"
                             {
 			    (yyval.member) = new_member(NULL, ALL);
 			    if ((yyval.member) == NULL) {
@@ -3028,11 +3044,11 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3031 "gram.c"
+#line 3047 "gram.c"
     break;
 
   case 146: /* user: NETGROUP  */
-#line 1088 "gram.y"
+#line 1098 "gram.y"
                                  {
 			    (yyval.member) = new_member((yyvsp[0].string), NETGROUP);
 			    if ((yyval.member) == NULL) {
@@ -3042,11 +3058,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3045 "gram.c"
+#line 3061 "gram.c"
     break;
 
   case 147: /* user: USERGROUP  */
-#line 1097 "gram.y"
+#line 1107 "gram.y"
                                   {
 			    (yyval.member) = new_member((yyvsp[0].string), USERGROUP);
 			    if ((yyval.member) == NULL) {
@@ -3056,11 +3072,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3059 "gram.c"
+#line 3075 "gram.c"
     break;
 
   case 148: /* user: WORD  */
-#line 1106 "gram.y"
+#line 1116 "gram.y"
                              {
 			    (yyval.member) = new_member((yyvsp[0].string), WORD);
 			    if ((yyval.member) == NULL) {
@@ -3070,39 +3086,39 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3073 "gram.c"
+#line 3089 "gram.c"
     break;
 
   case 150: /* grouplist: grouplist ',' opgroup  */
-#line 1118 "gram.y"
+#line 1128 "gram.y"
                                               {
 			    parser_leak_remove(LEAK_MEMBER, (yyvsp[0].member));
 			    HLTQ_CONCAT((yyvsp[-2].member), (yyvsp[0].member), entries);
 			    (yyval.member) = (yyvsp[-2].member);
 			}
-#line 3083 "gram.c"
+#line 3099 "gram.c"
     break;
 
   case 151: /* opgroup: group  */
-#line 1125 "gram.y"
+#line 1135 "gram.y"
                               {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = false;
 			}
-#line 3092 "gram.c"
+#line 3108 "gram.c"
     break;
 
   case 152: /* opgroup: '!' group  */
-#line 1129 "gram.y"
+#line 1139 "gram.y"
                                   {
 			    (yyval.member) = (yyvsp[0].member);
 			    (yyval.member)->negated = true;
 			}
-#line 3101 "gram.c"
+#line 3117 "gram.c"
     break;
 
   case 153: /* group: ALIAS  */
-#line 1135 "gram.y"
+#line 1145 "gram.y"
                               {
 			    (yyval.member) = new_member((yyvsp[0].string), ALIAS);
 			    if ((yyval.member) == NULL) {
@@ -3112,11 +3128,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3115 "gram.c"
+#line 3131 "gram.c"
     break;
 
   case 154: /* group: ALL  */
-#line 1144 "gram.y"
+#line 1154 "gram.y"
                             {
 			    (yyval.member) = new_member(NULL, ALL);
 			    if ((yyval.member) == NULL) {
@@ -3125,11 +3141,11 @@ yyreduce:
 			    }
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3128 "gram.c"
+#line 3144 "gram.c"
     break;
 
   case 155: /* group: WORD  */
-#line 1152 "gram.y"
+#line 1162 "gram.y"
                              {
 			    (yyval.member) = new_member((yyvsp[0].string), WORD);
 			    if ((yyval.member) == NULL) {
@@ -3139,11 +3155,11 @@ yyreduce:
 			    parser_leak_remove(LEAK_PTR, (yyvsp[0].string));
 			    parser_leak_add(LEAK_MEMBER, (yyval.member));
 			}
-#line 3142 "gram.c"
+#line 3158 "gram.c"
     break;
 
 
-#line 3146 "gram.c"
+#line 3162 "gram.c"
 
       default: break;
     }
@@ -3336,7 +3352,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 1162 "gram.y"
+#line 1172 "gram.y"
 
 /* Like yyerror() but takes a printf-style format string. */
 void

@@ -278,6 +278,7 @@ struct alias {
     char *name;				/* alias name */
     short type;				/* {USER,HOST,RUNAS,CMND}ALIAS */
     short used;				/* "used" flag for cycle detection */
+    int depth;				/* levels of nested aliases, 0 if unknown */
     int line;				/* line number of alias entry */
     int column;				/* column number of alias entry */
     char *file;				/* file the alias entry was in */
@@ -379,6 +380,7 @@ bool alias_find_used(struct sudoers_parse_tree *parse_tree, struct rbtree *used_
 bool alias_apply(struct sudoers_parse_tree *parse_tree, int (*func)(struct sudoers_parse_tree *, struct alias *, void *), void *cookie);
 void alias_free(void *a);
 void alias_put(struct alias *a);
+struct alias *alias_check_depth(struct sudoers_parse_tree *parse_tree);
 
 /* check_aliases.c */
 int check_aliases(struct sudoers_parse_tree *parse_tree, bool strict, bool quiet, int (*cb_unused)(struct sudoers_parse_tree *, struct alias *, void *));

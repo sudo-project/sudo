@@ -1,0 +1,3 @@
+stdin:131:13: too many levels of aliases in User_Alias "A1", defined at stdin:1:12
+A1 ALL = ALL
+            ^

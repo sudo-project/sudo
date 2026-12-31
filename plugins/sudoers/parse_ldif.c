@@ -762,8 +762,16 @@ sudoers_parse_ldif(struct sudoers_parse_tree *parse_tree,
 	    if (role->cn == NULL)
 		goto oom;
 	} else if (strcasecmp(name, "sudoUser") == 0) {
-	    if (!ldif_store_string(attr, role->users, true))
+	    char *user = attr;
+
+	    /* Unlike sudoRunAsUser, an empty user is not valid. */
+	    (void)sudo_ldap_is_negated(&user);
+	    if (*user == '\0') {
+		sudo_warnx(U_("invalid sudoUser attribute: %s"), attr);
+		errors++;
+	    } else if (!ldif_store_string(attr, role->users, true)) {
 		goto oom;
+	    }
 	} else if (strcasecmp(name, "sudoHost") == 0) {
 	    if (!ldif_store_string(attr, role->hosts, true))
 		goto oom;
