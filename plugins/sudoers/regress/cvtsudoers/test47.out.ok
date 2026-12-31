@@ -1,0 +1,5 @@
+Defaults exempt_group=DOM\\admins
+
+DOM\\alice, %DOM\\admins ALL = (DOM\\svc) /usr/bin/id
+
+bob ALL, !2001:db8::5, 2001:db8:1::/64 = /usr/bin/id
