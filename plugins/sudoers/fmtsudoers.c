@@ -87,6 +87,11 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 	case USERGROUP:
 	    /* Special case for %#gid, %:non-unix-group, %:#non-unix-gid */
 	    if (strpbrk(name, " \t") == NULL) {
+		/* The negation operator precedes the group prefix. */
+		if (negated) {
+		    sudo_lbuf_append(lbuf, "!");
+		    negated = false;
+		}
 		if (*++name == ':') {
 		    name++;
 		    sudo_lbuf_append(lbuf, "%s", "%:");
@@ -113,18 +118,20 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 	    FALLTHROUGH;
 	default:
 	print_word:
+	    /* The negation operator itself must not be quoted. */
+	    if (negated)
+		sudo_lbuf_append(lbuf, "!");
 	    /* Do not quote UID/GID, all others get quoted. */
 	    if (name[0] == '#' &&
 		name[strspn(name + 1, "0123456789") + 1] == '\0') {
-		sudo_lbuf_append(lbuf, "%s%s", negated ? "!" : "", name);
+		sudo_lbuf_append(lbuf, "%s", name);
 	    } else {
 		if (strpbrk(name, " \t") != NULL) {
-		    sudo_lbuf_append(lbuf, "%s\"", negated ? "!" : "");
+		    sudo_lbuf_append(lbuf, "\"");
 		    sudo_lbuf_append_quoted(lbuf, "\"", "%s", name);
 		    sudo_lbuf_append(lbuf, "\"");
 		} else {
-		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED, "%s%s",
-			negated ? "!" : "", name);
+		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED, "%s", name);
 		}
 	    }
 	    break;
