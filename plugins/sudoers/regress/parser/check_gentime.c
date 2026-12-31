@@ -57,6 +57,13 @@ const struct gentime_test {
     { "2017021408.50-0500", 1487079000 },
     { "20170214083000.Z", -1 },
     { "20170214Z", -1 },
+    /* 1969-12-31 23:59:59 UTC is not an error, but we cannot return -1 */
+    { "19691231235958Z", -2 },
+    { "19691231235959Z", -2 },
+    { "19700101005959+0100", -2 },
+    { "19691231235959+0100", -3601 },
+    { "19691231185959", -2 },		/* local time is EST */
+    { "19700101000000Z", 0 },
     /* out-of-range fields must be rejected, not normalized */
     { "20260230235959Z", -1 },		/* there is no February 30 */
     { "20250229120000Z", -1 },		/* 2025 is not a leap year */

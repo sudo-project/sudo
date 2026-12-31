@@ -331,10 +331,15 @@ DEFVAR			[a-z_]+
 }
 
 <WANTDIGEST>[[:xdigit:]]+ {
-			    /* Only return DIGEST if the length is correct. */
+			    /*
+			     * Only return DIGEST if the length is correct.
+			     * This may also be a base64 digest, without padding,
+			     * that only contains characters used in hex.
+			     */
 			    size_t digest_len =
 				sudo_digest_getlen(digest_type);
-			    if ((size_t)sudoersleng == digest_len * 2) {
+			    if ((size_t)sudoersleng == digest_len * 2 ||
+				(size_t)sudoersleng == (4 * digest_len + 2) / 3) {
 				if (!fill(sudoerstext, sudoersleng))
 				    yyterminate();
 				BEGIN INITIAL;
