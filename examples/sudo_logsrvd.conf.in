@@ -24,6 +24,11 @@
 # The file containing the ID of the running sudo_logsrvd process.
 #pid_file = @rundir@/sudo_logsrvd.pid
 
+# If true, restrict what the server can do after startup: only the log
+# directories can be modified and programs cannot be run.
+# Defaults to true.  Only supported on Linux.
+#sandbox = true
+
 # Where to log server warnings: none, stderr, syslog, or a path name.
 #server_log = syslog
 

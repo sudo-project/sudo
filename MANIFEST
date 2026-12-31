@@ -433,6 +433,7 @@ logsrvd/logsrvd_journal.c
 logsrvd/logsrvd_local.c
 logsrvd/logsrvd_queue.c
 logsrvd/logsrvd_relay.c
+logsrvd/logsrvd_sandbox.c
 logsrvd/regress/corpus/seed/logsrvd_conf/logsrvd.conf.1
 logsrvd/regress/corpus/seed/logsrvd_conf/logsrvd.conf.2
 logsrvd/regress/corpus/seed/logsrvd_conf/logsrvd.conf.3

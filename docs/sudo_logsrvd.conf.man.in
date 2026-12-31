@@ -16,7 +16,7 @@
 .\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 .\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.TH "SUDO_LOGSRVD.CONF" "@mansectform@" "February 21, 2026" "Sudo @PACKAGE_VERSION@" "File Formats Manual"
+.TH "SUDO_LOGSRVD.CONF" "@mansectform@" "December 25, 2026" "Sudo @PACKAGE_VERSION@" "File Formats Manual"
 .nh
 .if n .ad l
 .SH "NAME"
@@ -174,6 +174,39 @@ If
 refers to a symbolic link, it will be ignored.
 The default value is
 \fI@rundir@/sudo_logsrvd.pid\fR.
+.TP 6n
+sandbox = boolean
+If true,
+\fBsudo_logsrvd\fR
+will restrict its own privileges after startup to limit what a
+compromised server can do.
+It may only modify files in the directories used for the I/O, event,
+server and debug logs, the
+\fIrelay_dir\fR
+and the directory of the
+\fIpid_file\fR.
+It is unable to run other programs, send signals to other processes
+or use superuser capabilities that are not needed to store the logs.
+Reading files and using the network are not restricted.
+A change to
+\fIiolog_dir\fR,
+\fIrelay_dir\fR,
+\fIsandbox\fR
+or to the directory of a log file only takes effect after
+\fBsudo_logsrvd\fR
+is restarted.
+If one of these is changed,
+\fRSIGHUP\fR
+will cause an error to be logged and the old configuration is kept.
+A restart is also required if one of the directories is removed and
+created again.
+Symbolic links inside these directories that refer to another location
+cannot be used to store logs there.
+This setting has no effect if the kernel does not support version 2 or
+higher of the Landlock ABI.
+It is currently only supported on Linux.
+The default value is
+\fItrue\fR.
 .TP 6n
 tcp_keepalive = boolean
 If true,
@@ -943,6 +976,11 @@ Sudo log server configuration file
 
 # The file containing the ID of the running sudo_logsrvd process.
 #pid_file = @rundir@/sudo_logsrvd.pid
+
+# If true, restrict what the server can do after startup: only the log
+# directories can be modified and programs cannot be run.
+# Defaults to true.  Only supported on Linux.
+#sandbox = true
 
 # Where to log server warnings: none, stderr, syslog, or a path name.
 #server_log = syslog

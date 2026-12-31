@@ -101,6 +101,7 @@ static struct logsrvd_config {
         struct address_list_container addresses;
         struct timespec timeout;
         bool tcp_keepalive;
+	bool sandbox;
 	enum server_log_type log_type;
 	FILE *log_stream;
 	char *log_file;
@@ -171,6 +172,15 @@ static struct logsrvd_config {
 	FILE *stream;
     } logfile;
 } *logsrvd_config;
+
+/* Paths that can be modified while the sandbox is enabled. */
+static struct logsrvd_sandbox_paths {
+    bool enabled;
+    char *iolog_base;
+    char *relay_dir;
+    char *event_log;
+    char *server_log;
+} sandbox;
 
 static bool logsrvd_warn_enable_stderr = true;
 
@@ -247,6 +257,30 @@ const char *
 logsrvd_conf_pid_file(void)
 {
     return logsrvd_config->server.pid_file;
+}
+
+const char *
+logsrvd_conf_server_log_file(void)
+{
+    if (logsrvd_config->server.log_type == SERVER_LOG_FILE)
+	return logsrvd_config->server.log_file;
+
+    return NULL;
+}
+
+const char *
+logsrvd_conf_event_log_file(void)
+{
+    if (logsrvd_config->eventlog.log_type == EVLOG_FILE)
+	return logsrvd_config->logfile.path;
+
+    return NULL;
+}
+
+bool
+logsrvd_conf_sandbox(void)
+{
+    return logsrvd_config->server.sandbox;
 }
 
 struct timespec *
@@ -629,6 +663,19 @@ cb_server_keepalive(struct logsrvd_config *config, const char *str, size_t offse
 	debug_return_bool(false);
 
     config->server.tcp_keepalive = val;
+    debug_return_bool(true);
+}
+
+static bool
+cb_server_sandbox(struct logsrvd_config *config, const char *str, size_t offset)
+{
+    int val;
+    debug_decl(cb_server_sandbox, SUDO_DEBUG_UTIL);
+
+    if ((val = sudo_strtobool(str)) == -1)
+	debug_return_bool(false);
+
+    config->server.sandbox = val;
     debug_return_bool(true);
 }
 
@@ -1130,6 +1177,7 @@ static struct logsrvd_config_entry server_conf_entries[] = {
     { "timeout", cb_server_timeout },
     { "tcp_keepalive", cb_server_keepalive },
     { "pid_file", cb_server_pid_file },
+    { "sandbox", cb_server_sandbox },
     { "server_log", cb_server_log },
 #if defined(HAVE_OPENSSL)
     { "tls_key", cb_tls_key, offsetof(struct logsrvd_config, server.tls_key_path) },
@@ -1651,6 +1699,7 @@ logsrvd_conf_alloc(void)
     config->server.addresses.refcnt = 1;
     config->server.timeout.tv_sec = DEFAULT_SOCKET_TIMEOUT_SEC;
     config->server.tcp_keepalive = true;
+    config->server.sandbox = true;
     config->server.log_type = SERVER_LOG_SYSLOG;
     config->server.pid_file = strdup(_PATH_SUDO_LOGSRVD_PID);
     if (config->server.pid_file == NULL) {
@@ -1738,6 +1787,89 @@ bad:
     debug_return_ptr(NULL);
 }
 
+/*
+ * Returns true if both files are located in the same directory.
+ */
+static bool
+same_parent_dir(const char *path1, const char *path2)
+{
+    const size_t len1 = (size_t)(sudo_basename(path1) - path1);
+    const size_t len2 = (size_t)(sudo_basename(path2) - path2);
+
+    return len1 == len2 && strncmp(path1, path2, len1) == 0;
+}
+
+/*
+ * The sandbox cannot be changed once it has been enabled.
+ * Check that the paths used by the new config are still accessible.
+ */
+static bool
+logsrvd_conf_check_sandbox(const struct logsrvd_config *config)
+{
+    const char *name = NULL;
+    debug_decl(logsrvd_conf_check_sandbox, SUDO_DEBUG_UTIL);
+
+    if (!sandbox.enabled)
+	debug_return_bool(true);
+
+    if (!config->server.sandbox) {
+	name = "sandbox";
+    } else if (strcmp(config->iolog.iolog_base, sandbox.iolog_base) != 0) {
+	name = "iolog_dir";
+    } else if (!TAILQ_EMPTY(&config->relay.relays.addrs) &&
+	(sandbox.relay_dir == NULL ||
+	strcmp(config->relay.relay_dir, sandbox.relay_dir) != 0)) {
+	name = "relay_dir";
+    } else if (config->eventlog.log_type == EVLOG_FILE &&
+	(sandbox.event_log == NULL ||
+	!same_parent_dir(config->logfile.path, sandbox.event_log))) {
+	name = "logfile path";
+    } else if (config->server.log_type == SERVER_LOG_FILE &&
+	(sandbox.server_log == NULL ||
+	!same_parent_dir(config->server.log_file, sandbox.server_log))) {
+	name = "server_log";
+    }
+    if (name != NULL) {
+	sudo_warnx(U_("%s changed, restart %s to use the new configuration"),
+	    name, getprogname());
+	debug_return_bool(false);
+    }
+    debug_return_bool(true);
+}
+
+/*
+ * Called after the sandbox has been enabled for the current config.
+ */
+void
+logsrvd_conf_set_sandboxed(void)
+{
+    const char *event_log = logsrvd_conf_event_log_file();
+    const char *server_log = logsrvd_conf_server_log_file();
+    debug_decl(logsrvd_conf_set_sandboxed, SUDO_DEBUG_UTIL);
+
+    sandbox.iolog_base = strdup(logsrvd_conf_iolog_base());
+    if (sandbox.iolog_base == NULL)
+	goto oom;
+    if (!TAILQ_EMPTY(logsrvd_conf_relay_address())) {
+	sandbox.relay_dir = strdup(logsrvd_conf_relay_dir());
+	if (sandbox.relay_dir == NULL)
+	    goto oom;
+    }
+    if (event_log != NULL) {
+	if ((sandbox.event_log = strdup(event_log)) == NULL)
+	    goto oom;
+    }
+    if (server_log != NULL) {
+	if ((sandbox.server_log = strdup(server_log)) == NULL)
+	    goto oom;
+    }
+    sandbox.enabled = true;
+
+    debug_return;
+oom:
+    sudo_fatalx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
+}
+
 static bool
 logsrvd_conf_apply(struct logsrvd_config *config)
 {
@@ -1745,6 +1877,9 @@ logsrvd_conf_apply(struct logsrvd_config *config)
     struct server_address *addr;
 #endif
     debug_decl(logsrvd_conf_apply, SUDO_DEBUG_UTIL);
+
+    if (!logsrvd_conf_check_sandbox(config))
+	debug_return_bool(false);
 
     /* There can be multiple passprompt regular expressions. */
     if (config->iolog.passprompt_regex == NULL) {

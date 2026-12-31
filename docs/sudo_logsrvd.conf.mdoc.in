@@ -15,7 +15,7 @@
 .\" ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 .\" OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 .\"
-.Dd February 21, 2026
+.Dd December 25, 2026
 .Dt SUDO_LOGSRVD.CONF @mansectform@
 .Os Sudo @PACKAGE_VERSION@
 .Sh NAME
@@ -155,6 +155,38 @@ If
 refers to a symbolic link, it will be ignored.
 The default value is
 .Pa @rundir@/sudo_logsrvd.pid .
+.It sandbox = boolean
+If true,
+.Nm sudo_logsrvd
+will restrict its own privileges after startup to limit what a
+compromised server can do.
+It may only modify files in the directories used for the I/O, event,
+server and debug logs, the
+.Em relay_dir
+and the directory of the
+.Em pid_file .
+It is unable to run other programs, send signals to other processes
+or use superuser capabilities that are not needed to store the logs.
+Reading files and using the network are not restricted.
+A change to
+.Em iolog_dir ,
+.Em relay_dir ,
+.Em sandbox
+or to the directory of a log file only takes effect after
+.Nm sudo_logsrvd
+is restarted.
+If one of these is changed,
+.Dv SIGHUP
+will cause an error to be logged and the old configuration is kept.
+A restart is also required if one of the directories is removed and
+created again.
+Symbolic links inside these directories that refer to another location
+cannot be used to store logs there.
+This setting has no effect if the kernel does not support version 2 or
+higher of the Landlock ABI.
+It is currently only supported on Linux.
+The default value is
+.Em true .
 .It tcp_keepalive = boolean
 If true,
 .Nm sudo_logsrvd
@@ -856,6 +888,11 @@ Sudo log server configuration file
 
 # The file containing the ID of the running sudo_logsrvd process.
 #pid_file = @rundir@/sudo_logsrvd.pid
+
+# If true, restrict what the server can do after startup: only the log
+# directories can be modified and programs cannot be run.
+# Defaults to true.  Only supported on Linux.
+#sandbox = true
 
 # Where to log server warnings: none, stderr, syslog, or a path name.
 #server_log = syslog
