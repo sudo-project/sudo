@@ -10,5 +10,5 @@ Cmnd_Alias PAGERS = /usr/bin/more, /usr/bin/pg, /usr/bin/less
 
 FULLTIMERS ALL = NOPASSWD: ALL
 
-ALL CDROM = NOPASSWD: /sbin/umount /CDROM, /sbin/mount -o nosuid\,nodev\
+ALL CDROM = NOPASSWD: /sbin/umount /CDROM, /sbin/mount -o nosuid\,nodev \
     /dev/cd0a /CDROM

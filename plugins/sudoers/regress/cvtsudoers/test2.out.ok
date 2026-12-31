@@ -6,5 +6,5 @@ Defaults!/usr/bin/more, /usr/bin/pg, /usr/bin/less noexec
 
 millert, mikef, dowdy ALL = NOPASSWD: ALL
 
-ALL orion, perseus, hercules = NOPASSWD: /sbin/umount /CDROM, /sbin/mount -o\
+ALL orion, perseus, hercules = NOPASSWD: /sbin/umount /CDROM, /sbin/mount -o \
     nosuid\,nodev /dev/cd0a /CDROM

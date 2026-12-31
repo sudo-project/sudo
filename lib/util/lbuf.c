@@ -386,11 +386,22 @@ sudo_lbuf_println(struct sudo_lbuf *lbuf, char *line, size_t len)
 	size_t need = len - (size_t)(cp - line);
 
 	if (need > have) {
+	    const char *end = cp + need;
+	    char *sp;
+
 	    have -= contlen;		/* subtract for continuation char */
-	    if ((ep = memrchr(cp, ' ', have)) == NULL)
-		ep = memchr(cp + have, ' ', need - have);
-	    if (ep != NULL)
+	    /* Use the last space that fits, else the next one. */
+	    for (sp = cp; sp < end && (ep == NULL || sp < cp + have); sp++) {
+		/* An escaped space is part of a word, do not split it. */
+		if (*sp == ' ' && (contlen == 0 || sp == cp || sp[-1] != '\\'))
+		    ep = sp;
+	    }
+	    if (ep != NULL) {
+		/* White space is only preserved before the continuation char. */
+		if (contlen != 0)
+		    ep += strspn(ep, " \t");
 		need = (size_t)(ep - cp);
+	    }
 	}
 	if (cp != line) {
 	    if (is_comment) {

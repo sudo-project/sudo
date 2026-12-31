@@ -1,4 +1,4 @@
-Defaults\
+Defaults \
     secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin
 Defaults log_output
 Defaults!/usr/bin/sudoreplay !log_output
@@ -6,7 +6,7 @@ Defaults!/usr/local/bin/sudoreplay !log_output
 Defaults!REBOOT !log_output
 
 User_Alias ADMINS = millert, dowdy, mikef
-Cmnd_Alias PROCESSES = /usr/bin/nice, /bin/kill, /usr/bin/renice,\
+Cmnd_Alias PROCESSES = /usr/bin/nice, /bin/kill, /usr/bin/renice, \
     /usr/bin/pkill, /usr/bin/top
 Cmnd_Alias REBOOT = /sbin/halt, /sbin/reboot, /sbin/poweroff
 Host_Alias WEBSERVERS = www1, www2, www3
