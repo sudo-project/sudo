@@ -89,6 +89,16 @@ sudoers_hook_getenv(const char *name, char **value, void *closure)
 
     in_progress = true;
 
+    /*
+     * Use the system time zone, not the user's.  Where mktime(3) and
+     * localtime(3) in libc call this getenv(), as on NetBSD and FreeBSD,
+     * removing TZ from the environment of the front-end is not enough.
+     */
+    if (strcmp(name, "TZ") == 0) {
+	*value = NULL;
+	goto done;
+    }
+
     /* Hack to make GNU gettext() find the sudoers locale when needed. */
     if (*name == 'L' && sudoers_getlocale() == SUDOERS_LOCALE_SUDOERS) {
 	if (strcmp(name, "LANGUAGE") == 0 || strcmp(name, "LANG") == 0) {
