@@ -1,0 +1,8 @@
+1d2h3m4s: valid
+1h30: valid
+90: valid
+10m: valid
+1d2d3h: invalid
+1s2: invalid
+1m2m: invalid
+1h1d: invalid

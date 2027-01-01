@@ -345,12 +345,10 @@ static bool
 print_cmndspec_ldif(FILE *fp, const struct sudoers_parse_tree *parse_tree,
     struct cmndspec *cs, struct cmndspec **nextp, struct defaults_list *options)
 {
-    char timebuf[sizeof("20120727121554Z")];
+    char timebuf[sizeof("20120727121554+0000")];
     struct cmndspec *next = *nextp;
     struct member *m;
-    struct tm gmt;
     bool last_one;
-    size_t len;
     debug_decl(print_cmndspec_ldif, SUDOERS_DEBUG_UTIL);
 
     /* Print runasuserlist as sudoRunAsUser attributes */
@@ -375,31 +373,19 @@ print_cmndspec_ldif(FILE *fp, const struct sudoers_parse_tree *parse_tree,
 
     /* Print sudoNotBefore and sudoNotAfter attributes */
     if (cs->notbefore != UNSPEC) {
-	if (gmtime_r(&cs->notbefore, &gmt) == NULL) {
-	    sudo_warn("%s", U_("unable to get GMT time"));
+	if (!format_gentime(cs->notbefore, timebuf, sizeof(timebuf))) {
+	    sudo_warnx("%s", U_("unable to format timestamp"));
 	} else {
-	    timebuf[sizeof(timebuf) - 1] = '\0';
-	    len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		sudo_warnx("%s", U_("unable to format timestamp"));
-	    } else {
-		if (!print_attribute_ldif(fp, "sudoNotBefore", timebuf))
-		    debug_return_bool(false);
-	    }
+	    if (!print_attribute_ldif(fp, "sudoNotBefore", timebuf))
+		debug_return_bool(false);
 	}
     }
     if (cs->notafter != UNSPEC) {
-	if (gmtime_r(&cs->notafter, &gmt) == NULL) {
-	    sudo_warn("%s", U_("unable to get GMT time"));
+	if (!format_gentime(cs->notafter, timebuf, sizeof(timebuf))) {
+	    sudo_warnx("%s", U_("unable to format timestamp"));
 	} else {
-	    timebuf[sizeof(timebuf) - 1] = '\0';
-	    len = strftime(timebuf, sizeof(timebuf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len == 0 || timebuf[sizeof(timebuf) - 1] != '\0') {
-		sudo_warnx("%s", U_("unable to format timestamp"));
-	    } else {
-		if (!print_attribute_ldif(fp, "sudoNotAfter", timebuf))
-		    debug_return_bool(false);
-	    }
+	    if (!print_attribute_ldif(fp, "sudoNotAfter", timebuf))
+		debug_return_bool(false);
 	}
     }
 

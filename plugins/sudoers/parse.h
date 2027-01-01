@@ -24,9 +24,9 @@
 #include <sudo_queue.h>
 
 /* Characters that must be quoted in sudoers. */
-#define SUDOERS_QUOTED		":,=#\""
+#define SUDOERS_QUOTED		":,=#\"!()>\\"
 #define SUDOERS_QUOTED_CMD	":,= \t#"
-#define SUDOERS_QUOTED_ARG	":,=#"
+#define SUDOERS_QUOTED_ARG	":,=\t#\\"
 
 /* Returns true if string 's' contains meta characters. */
 #define has_meta(s)	(strpbrk(s, "\\?*[]") != NULL)
@@ -451,6 +451,7 @@ int parse_timeout(const char *timestr);
 
 /* gentime.c */
 time_t parse_gentime(const char *expstr);
+bool format_gentime(time_t t, char *buf, size_t bufsize);
 
 /* filedigest.c */
 unsigned char *sudo_filedigest(int fd, const char *file, unsigned int digest_type, size_t *digest_len);

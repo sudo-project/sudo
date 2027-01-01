@@ -340,8 +340,7 @@ sss_rule_to_priv(struct sudo_sss_handle *handle, struct sss_sudo_rule *rule,
     }
 
     priv = sudo_ldap_role_to_priv(cn, hosts, runasusers, runasgroups,
-	cmnds, opts, notbefore ? notbefore[0] : NULL,
-	notafter ? notafter[0] : NULL, false, true, val_array_iter);
+	cmnds, opts, notbefore, notafter, false, true, val_array_iter);
     if (priv == NULL) {
 	rc = ENOMEM;
 	goto cleanup;

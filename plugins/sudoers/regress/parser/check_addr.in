@@ -11,3 +11,10 @@ address: 128.138.241.0/24 1
 address: 128.138.242.0/24 0
 address: 128.138.0.0 0
 address: 128.138.0.0/16 1
+address: 0.0.0.0/0 1
+address: 0.0.0.0/0.0.0.0 1
+address: ::/0 0
+#
+interfaces: fe80::1/ffff:ffff:ffff:ffff::
+address: ::/0 1
+address: fe80::/10 1

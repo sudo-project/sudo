@@ -32,6 +32,19 @@
 
 sudo_dso_public int main(int argc, char *argv[]);
 
+/* Times that should be the same after being formatted and parsed again. */
+static const struct format_test {
+    const char *gentime;
+    const char *formatted;
+} format_tests[] = {
+    { "19941216103200Z", "19941216103200Z" },
+    { "199412160532-0500", "19941216103200Z" },
+    { "09990101000000Z", "09990101000000Z" },
+    /* year out of range when converted to UTC */
+    { "99991231235959-1200", "99991231120059-2359" },
+    { "00000101000000+1200", "00000101115900+2359" },
+};
+
 const struct gentime_test {
     const char *gentime;
     time_t unixtime;
@@ -85,7 +98,7 @@ const struct gentime_test {
 int
 main(int argc, char *argv[])
 {
-    const int ntests = nitems(tests);
+    int ntests = nitems(tests);
     int ch, i, errors = 0;
     time_t result;
 
@@ -114,6 +127,23 @@ main(int argc, char *argv[])
 	    fprintf(stderr, "check_gentime[%d]: %s: expected %lld, got %lld\n",
 		i, tests[i].gentime,
 		(long long)tests[i].unixtime, (long long)result);
+	    errors++;
+	}
+    }
+    for (i = 0; i < (int)nitems(format_tests); i++) {
+	char buf[sizeof("yyyymmddHHMMSS+hhmm")];
+
+	result = parse_gentime(format_tests[i].gentime);
+	if (result == -1) {
+	    /* Not supported by a 32-bit time_t. */
+	    continue;
+	}
+	ntests++;
+	if (!format_gentime(result, buf, sizeof(buf)) ||
+		strcmp(buf, format_tests[i].formatted) != 0 ||
+		parse_gentime(buf) != result) {
+	    fprintf(stderr, "check_gentime: %s: expected %s, got %s\n",
+		format_tests[i].gentime, format_tests[i].formatted, buf);
 	    errors++;
 	}
     }

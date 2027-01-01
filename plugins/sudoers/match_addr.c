@@ -122,20 +122,21 @@ addr_matches_if_netmask(const char *n, const char *m)
 		debug_return_int(DENY);
 	    }
 	} else {
-	    i = (size_t)sudo_strtonum(m, 1, 32, &errstr);
+	    i = (size_t)sudo_strtonum(m, 0, 32, &errstr);
 	    if (errstr != NULL) {
 		sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
 		    "IPv4 netmask %s: %s", m, errstr);
 		debug_return_int(DENY);
 	    }
-	    mask.ip4.s_addr = htonl(0xffffffffU << (32 - i));
+	    /* Avoid shifting by the width of the type. */
+	    mask.ip4.s_addr = i == 0 ? 0 : htonl(0xffffffffU << (32 - i));
 	}
 	addr.ip4.s_addr &= mask.ip4.s_addr;
     }
 #ifdef HAVE_STRUCT_IN6_ADDR
     else {
 	if (inet_pton(AF_INET6, m, &mask.ip6) != 1) {
-	    j = (size_t)sudo_strtonum(m, 1, 128, &errstr);
+	    j = (size_t)sudo_strtonum(m, 0, 128, &errstr);
 	    if (errstr != NULL) {
 		sudo_debug_printf(SUDO_DEBUG_ERROR|SUDO_DEBUG_LINENO,
 		    "IPv6 netmask %s: %s", m, errstr);

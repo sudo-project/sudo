@@ -33,6 +33,111 @@
  * If alias_type is not UNSPEC, expand aliases using that type with
  * the specified separator (which must not be NULL in the UNSPEC case).
  */
+/*
+ * Returns true if name is a uid or gid in the form #number.
+ */
+static bool
+is_id(const char *name)
+{
+    if (*name++ != '#')
+	return false;
+    if (*name == '-')
+	name++;
+    return *name != '\0' && name[strspn(name, "0123456789")] == '\0';
+}
+
+/*
+ * Returns true if the parser would treat name as something other than
+ * a user, group or host name unless it is quoted.  This includes ALL,
+ * aliases and other reserved words, paths and regular expressions.
+ */
+static bool
+is_reserved(const char *name)
+{
+    if (*name == '/' || *name == '^')
+	return true;
+    return *name >= 'A' && *name <= 'Z' &&
+	name[strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_")] == '\0';
+}
+
+/*
+ * Format a name such that it will be parsed as the same type of member.
+ */
+static void
+sudoers_format_name(struct sudo_lbuf *lbuf, const char *name, int type)
+{
+    const size_t len = strlen(name);
+    const bool blank = strpbrk(name, " \t") != NULL;
+    debug_decl(sudoers_format_name, SUDOERS_DEBUG_UTIL);
+
+    switch (type) {
+    case ALIAS:
+    case NTWKADDR:
+	/* No quoting needed, a quoted address would be parsed as a name. */
+	sudo_lbuf_append(lbuf, "%s", name);
+	debug_return;
+    case USERGROUP:
+    case NETGROUP:
+	/* The prefix is part of the name and must not be escaped. */
+	if (!blank) {
+	    const char *prefix = *name == '+' ? "+" : name[1] == ':' ? "%:" : "%";
+	    sudo_lbuf_append(lbuf, "%s", prefix);
+	    name += strlen(prefix);
+	}
+	break;
+    default:
+	if (*name == '%' || *name == '+') {
+	    /* Not a group or netgroup, using double quotes would make it one. */
+	    sudo_lbuf_append(lbuf, "\\");
+	    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED " ", "%s", name);
+	    debug_return;
+	}
+	break;
+    }
+
+    if (is_id(name)) {
+	/* Do not quote UID/GID. */
+	sudo_lbuf_append(lbuf, "%s", name);
+    } else if (blank && name[len - 1] == '\\') {
+	/* A trailing backslash would escape the closing double quote. */
+	sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED " ", "%s", name);
+    } else if (blank || (type == WORD && is_reserved(name))) {
+	sudo_lbuf_append(lbuf, "\"");
+	sudo_lbuf_append_quoted(lbuf, "\"", "%s", name);
+	sudo_lbuf_append(lbuf, "\"");
+    } else {
+	sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED, "%s", name);
+    }
+
+    debug_return;
+}
+
+/*
+ * Format command line arguments, escaping special characters.
+ * An escaped glob(7) character is stored with the backslash.
+ */
+static void
+sudoers_format_args(struct sudo_lbuf *lbuf, const char *args)
+{
+    char buf[3];
+    debug_decl(sudoers_format_args, SUDOERS_DEBUG_UTIL);
+
+    for (; *args != '\0'; args++) {
+	size_t len = 0;
+	if (args[0] == '\\' && args[1] != '\0' &&
+		strchr("*?[]!^", args[1]) != NULL) {
+	    buf[len++] = *args++;
+	} else if (strchr(SUDOERS_QUOTED_ARG, *args) != NULL) {
+	    buf[len++] = '\\';
+	}
+	buf[len++] = *args;
+	buf[len] = '\0';
+	sudo_lbuf_append(lbuf, "%s", buf);
+    }
+
+    debug_return;
+}
+
 static bool
 sudoers_format_member_int(struct sudo_lbuf *lbuf,
     const struct sudoers_parse_tree *parse_tree, const char *name, int type,
@@ -79,22 +184,10 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 		    /* No additional quoting of characters inside a regex. */
 		    sudo_lbuf_append(lbuf, "%s", c->args);
 		} else {
-		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED_ARG, "%s",
-			c->args);
+		    sudoers_format_args(lbuf, c->args);
 		}
 	    }
 	    break;
-	case USERGROUP:
-	    /* Special case for %#gid, %:non-unix-group, %:#non-unix-gid */
-	    if (strpbrk(name, " \t") == NULL) {
-		if (*++name == ':') {
-		    name++;
-		    sudo_lbuf_append(lbuf, "%s", "%:");
-		} else {
-		    sudo_lbuf_append(lbuf, "%s", "%");
-		}
-	    }
-	    goto print_word;
 	case ALIAS:
 	    if (alias_type != UNSPEC) {
 		if ((a = alias_get(parse_tree, name, alias_type)) != NULL) {
@@ -112,21 +205,9 @@ sudoers_format_member_int(struct sudo_lbuf *lbuf,
 	    }
 	    FALLTHROUGH;
 	default:
-	print_word:
-	    /* Do not quote UID/GID, all others get quoted. */
-	    if (name[0] == '#' &&
-		name[strspn(name + 1, "0123456789") + 1] == '\0') {
-		sudo_lbuf_append(lbuf, "%s%s", negated ? "!" : "", name);
-	    } else {
-		if (strpbrk(name, " \t") != NULL) {
-		    sudo_lbuf_append(lbuf, "%s\"", negated ? "!" : "");
-		    sudo_lbuf_append_quoted(lbuf, "\"", "%s", name);
-		    sudo_lbuf_append(lbuf, "\"");
-		} else {
-		    sudo_lbuf_append_quoted(lbuf, SUDOERS_QUOTED, "%s%s",
-			negated ? "!" : "", name);
-		}
-	    }
+	    if (negated)
+		sudo_lbuf_append(lbuf, "!");
+	    sudoers_format_name(lbuf, name, type);
 	    break;
     }
     debug_return_bool(!sudo_lbuf_error(lbuf));
@@ -249,22 +330,14 @@ sudoers_format_cmndspec(struct sudo_lbuf *lbuf,
 	sudo_lbuf_append(lbuf, "TIMEOUT=%s ", numbuf);
     }
     if (cs->notbefore != UNSPEC && FIELD_CHANGED(prev_cs, cs, notbefore)) {
-	char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	struct tm gmt;
-	if (gmtime_r(&cs->notbefore, &gmt) != NULL) {
-	    size_t len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		sudo_lbuf_append(lbuf, "NOTBEFORE=%s ", buf);
-	}
+	char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	if (format_gentime(cs->notbefore, buf, sizeof(buf)))
+	    sudo_lbuf_append(lbuf, "NOTBEFORE=%s ", buf);
     }
     if (cs->notafter != UNSPEC && FIELD_CHANGED(prev_cs, cs, notafter)) {
-	char buf[sizeof("CCYYMMDDHHMMSSZ")] = "";
-	struct tm gmt;
-	if (gmtime_r(&cs->notafter, &gmt) != NULL) {
-	    size_t len = strftime(buf, sizeof(buf), "%Y%m%d%H%M%SZ", &gmt);
-	    if (len != 0 && buf[sizeof(buf) - 1] == '\0')
-		sudo_lbuf_append(lbuf, "NOTAFTER=%s ", buf);
-	}
+	char buf[sizeof("CCYYMMDDHHMMSS+hhmm")];
+	if (format_gentime(cs->notafter, buf, sizeof(buf)))
+	    sudo_lbuf_append(lbuf, "NOTAFTER=%s ", buf);
     }
     if (TAG_CHANGED(prev_cs, cs, tags, setenv))
 	sudo_lbuf_append(lbuf, tags.setenv ? "SETENV: " : "NOSETENV: ");

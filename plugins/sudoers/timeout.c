@@ -89,6 +89,13 @@ parse_timeout(const char *timestr)
 		l *= 60;
 		break;
 	    }
+
+	    /* Each suffix may only be used once. */
+	    idx++;
+	} else if (suffixes[idx] == '\0') {
+	    /* No suffix means seconds, which have already been specified. */
+	    errno = EINVAL;
+	    debug_return_int(-1);
 	}
 	cp = ep;
 

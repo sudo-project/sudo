@@ -1,0 +1,16 @@
+Defaults badpass_message=\!WRONG\!
+Defaults:!%wheel use_pty
+Defaults@fe80::1 !use_pty
+Defaults:DOMAIN\\user insults
+
+User_Alias FOO = millert
+
+ALL, !%wheel, !%#10, !"%:ad group", !"%domain users" ALL = /bin/ls
+
+\!root, a\>b, %Admins\(EU\), DOMAIN\\user, "%DOMAIN\dom users" ALL = /bin/ls
+
+\%foo, \+foo, \+foo\ bar, \#, #12 ALL = /bin/ls
+
+root ALL = ("ALL", "FOO", FOO, "CWD", "/usr/bin/id", "^foo$") /bin/ls
+
+root fe80::1, ::/0, !10.0.0.0/8, +netgroup, "HOST" = /bin/ls
