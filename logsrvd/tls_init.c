@@ -43,7 +43,7 @@
 #include <tls_common.h>
 #include <hostcheck.h>
 
-#define DEFAULT_CIPHER_LST12 "HIGH:!aNULL"
+#define DEFAULT_CIPHER_LST12 "HIGH:!aNULL:!kRSA"
 #define DEFAULT_CIPHER_LST13 "TLS_AES_256_GCM_SHA384"
 
 #if defined(HAVE_OPENSSL)
