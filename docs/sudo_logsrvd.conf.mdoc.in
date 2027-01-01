@@ -232,10 +232,11 @@ section in
 .Xr openssl-ciphers 1
 for full details.
 The default value is
-.Dq HIGH:!aNULL
+.Dq HIGH:!aNULL:!kRSA
 which consists of encryption cipher suites with key lengths larger than
 128 bits, and some cipher suites with 128-bit keys.
-Cipher suites that offer no authentication are excluded.
+Cipher suites that offer no authentication or that use RSA key exchange,
+which has no forward secrecy, are excluded.
 .It tls_ciphers_v13 = string
 A list of ciphers to use for connections secured by TLS version 1.3 only,
 separated by a colon
@@ -896,8 +897,8 @@ Sudo log server configuration file
 
 # TLS cipher list (see "CIPHER LIST FORMAT" in the openssl-ciphers manual).
 # This setting is only effective if the negotiated protocol is TLS version
-# 1.2.  The default cipher list is HIGH:!aNULL.
-#tls_ciphers_v12 = HIGH:!aNULL
+# 1.2.  The default cipher list is HIGH:!aNULL:!kRSA.
+#tls_ciphers_v12 = HIGH:!aNULL:!kRSA
 
 # TLS cipher list if the negotiated protocol is TLS version 1.3.
 # The default cipher list is TLS_AES_256_GCM_SHA384.
@@ -968,7 +969,7 @@ Sudo log server configuration file
 # TLS cipher list (see "CIPHER LIST FORMAT" in the openssl-ciphers manual).
 # this setting is only effective if the negotiated protocol is TLS version
 # 1.2.  The default is to use the value in the [server] section.
-#tls_ciphers_v12 = HIGH:!aNULL
+#tls_ciphers_v12 = HIGH:!aNULL:!kRSA
 
 # TLS cipher list if the negotiated protocol is TLS version 1.3.
 # The default is to use the value in the [server] section.
