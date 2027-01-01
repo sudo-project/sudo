@@ -929,7 +929,6 @@ Runas_Group_List ::= Runas_Group |
 
 Runas_Group ::= '!'* group name |
                 '!'* #group-ID |
-                '!'* +netgroup |
                 '!'* Runas_Alias |
                 '!'* ALL
 .Ed
@@ -2532,6 +2531,12 @@ and
 Attempting to define an
 .Em alias
 with the same name as one of the options will result in a syntax error.
+.Pp
+The name
+.Sy sudoedit
+is always treated as a command.
+To use it as the name of a user, group or host, it must be enclosed in
+double quotes.
 .Pp
 An exclamation point
 .Pq Ql \&!

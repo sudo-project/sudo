@@ -217,6 +217,22 @@ sudoers_defaults_list_to_tags(const struct defaults_list *defs,
 	(TAG_SET((t).tt) && FIELD_CHANGED(ocs, ncs, tags.tt))
 
 /*
+ * Format an option with a double-quoted value.
+ */
+static void
+sudoers_format_quoted_option(struct sudo_lbuf *lbuf, const char *name,
+    const char *val)
+{
+    debug_decl(sudoers_format_quoted_option, SUDOERS_DEBUG_UTIL);
+
+    sudo_lbuf_append(lbuf, "%s=\"", name);
+    sudo_lbuf_append_quoted(lbuf, "\"", "%s", val);
+    sudo_lbuf_append(lbuf, "\" ");
+
+    debug_return;
+}
+
+/*
  * Write a cmndspec to lbuf in sudoers format.
  */
 bool
@@ -230,9 +246,9 @@ sudoers_format_cmndspec(struct sudo_lbuf *lbuf,
     TAGS_MERGE(tags, cs->tags);
 
     if (cs->privs != NULL && FIELD_CHANGED(prev_cs, cs, privs))
-	sudo_lbuf_append(lbuf, "PRIVS=\"%s\" ", cs->privs);
+	sudoers_format_quoted_option(lbuf, "PRIVS", cs->privs);
     if (cs->limitprivs != NULL && FIELD_CHANGED(prev_cs, cs, limitprivs))
-	sudo_lbuf_append(lbuf, "LIMITPRIVS=\"%s\" ", cs->limitprivs);
+	sudoers_format_quoted_option(lbuf, "LIMITPRIVS", cs->limitprivs);
     if (cs->role != NULL && FIELD_CHANGED(prev_cs, cs, role))
 	sudo_lbuf_append(lbuf, "ROLE=%s ", cs->role);
     if (cs->type != NULL && FIELD_CHANGED(prev_cs, cs, type))

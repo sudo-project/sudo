@@ -237,8 +237,9 @@ runas_grouplist_matches(const struct sudoers_parse_tree *parse_tree,
 		case ALIAS:
 		    a = alias_get(parse_tree, m->name, RUNASALIAS);
 		    if (a != NULL) {
+			/* The runas user's groups are not part of the alias. */
 			const int rc = runas_grouplist_matches(parse_tree,
-			    &a->members, user_matched);
+			    &a->members, UNSPEC);
 			if (SPECIFIED(rc)) {
 			    if (m->negated) {
 				group_matched = rc == ALLOW ? DENY : ALLOW;

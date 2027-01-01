@@ -1276,8 +1276,11 @@ set_cmnd(struct sudoers_context *ctx)
 	if (!ISSET(ctx->mode, MODE_EDIT)) {
 	    const char *runchroot = ctx->runas.chroot;
 	    if (runchroot == NULL && def_runchroot != NULL &&
-		    strcmp(def_runchroot, "*") != 0)
+		    strcmp(def_runchroot, "*") != 0) {
+		if (def_runchroot[0] == '~')
+		    (void)expand_tilde(&def_runchroot, ctx->runas.pw->pw_name);
 		runchroot = def_runchroot;
+	    }
 
 	    ret = set_cmnd_path(ctx, runchroot);
 	    if (ret == NOT_FOUND_ERROR) {

@@ -400,7 +400,8 @@ apply_cmndspec(struct sudoers_context *ctx, struct cmndspec *cs)
 	    sudo_debug_printf(SUDO_DEBUG_INFO|SUDO_DEBUG_LINENO,
 		"ctx->runas.limitprivs -> %s", ctx->runas.limitprivs);
 	}
-	if (cs->timeout > 0) {
+	if (cs->timeout != UNSPEC) {
+	    /* A timeout of 0 overrides the default. */
 	    def_command_timeout = cs->timeout;
 	    sudo_debug_printf(SUDO_DEBUG_INFO|SUDO_DEBUG_LINENO,
 		"def_command_timeout -> %d", def_command_timeout);
@@ -536,6 +537,7 @@ sudoers_lookup(struct sudo_nss_list *snl, struct sudoers_context *ctx,
 	    /* Update cmnd, cmnd_stat, cmnd_status from matching entry. */
 	    free(ctx->user.cmnd);
 	    ctx->user.cmnd = info.cmnd_path;
+	    ctx->user.cmnd_base = sudo_basename(ctx->user.cmnd);
 	    if (ctx->user.cmnd_stat != NULL)
 		*ctx->user.cmnd_stat = info.cmnd_stat;
 	    *cmnd_status = info.status;

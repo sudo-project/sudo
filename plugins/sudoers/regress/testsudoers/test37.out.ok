@@ -1,0 +1,54 @@
+Testing with runas group wheel:
+
+Parses OK
+
+Entries for user admin:
+
+ALL = (root : ALL, !NOTBIN) ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Parses OK
+
+Entries for user admin:
+
+ALL = (root : !NOTBIN) ALL
+	host  allowed
+	runas allowed
+	cmnd  allowed
+
+Password required
+
+Command allowed
+
+Testing with runas group bin:
+
+Parses OK
+
+Entries for user admin:
+
+ALL = (root : ALL, !NOTBIN) ALL
+	host  allowed
+	runas denied
+
+Password required
+
+Command unmatched
+
+Parses OK
+
+Entries for user admin:
+
+ALL = (root : !NOTBIN) ALL
+	host  allowed
+	runas denied
+
+Password required
+
+Command unmatched
+

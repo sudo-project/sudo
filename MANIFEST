@@ -875,6 +875,8 @@ plugins/sudoers/regress/cvtsudoers/test45.out.ok
 plugins/sudoers/regress/cvtsudoers/test45.sh
 plugins/sudoers/regress/cvtsudoers/test46.out.ok
 plugins/sudoers/regress/cvtsudoers/test46.sh
+plugins/sudoers/regress/cvtsudoers/test53.out.ok
+plugins/sudoers/regress/cvtsudoers/test53.sh
 plugins/sudoers/regress/cvtsudoers/test5.out.ok
 plugins/sudoers/regress/cvtsudoers/test5.sh
 plugins/sudoers/regress/cvtsudoers/test6.out.ok
@@ -1167,6 +1169,12 @@ plugins/sudoers/regress/testsudoers/test34.out.ok
 plugins/sudoers/regress/testsudoers/test34.sh
 plugins/sudoers/regress/testsudoers/test35.out.ok
 plugins/sudoers/regress/testsudoers/test35.sh
+plugins/sudoers/regress/testsudoers/test36.out.ok
+plugins/sudoers/regress/testsudoers/test36.sh
+plugins/sudoers/regress/testsudoers/test37.out.ok
+plugins/sudoers/regress/testsudoers/test37.sh
+plugins/sudoers/regress/testsudoers/test38.out.ok
+plugins/sudoers/regress/testsudoers/test38.sh
 plugins/sudoers/regress/testsudoers/test4.out.ok
 plugins/sudoers/regress/testsudoers/test4.sh
 plugins/sudoers/regress/testsudoers/test5.out.ok
@@ -1190,6 +1198,9 @@ plugins/sudoers/regress/visudo/test11.sh
 plugins/sudoers/regress/visudo/test12.err.ok
 plugins/sudoers/regress/visudo/test12.out.ok
 plugins/sudoers/regress/visudo/test12.sh
+plugins/sudoers/regress/visudo/test16.err.ok
+plugins/sudoers/regress/visudo/test16.out.ok
+plugins/sudoers/regress/visudo/test16.sh
 plugins/sudoers/regress/visudo/test2.err.ok
 plugins/sudoers/regress/visudo/test2.out.ok
 plugins/sudoers/regress/visudo/test2.sh

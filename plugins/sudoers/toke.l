@@ -99,7 +99,8 @@ int (*trace_print)(const char *msg) = sudoers_trace_print;
 HEX16			[0-9A-Fa-f]{1,4}
 OCTET			(1?[0-9]{1,2})|(2[0-4][0-9])|(25[0-5])
 IPV4ADDR		{OCTET}(\.{OCTET}){3}
-IPV6ADDR		({HEX16}?:){2,7}{HEX16}?|({HEX16}?:){2,6}:{IPV4ADDR}
+IPV6ADDR		({HEX16}?:){2,7}{HEX16}?|({HEX16}?:){2,7}{IPV4ADDR}
+DIGESTSEP		([[:blank:]]|\\[[:blank:]]*\r?\n)*:
 
 HOSTNAME		[[:alnum:]_-]+
 WORD			([^#>!=:,\(\) \t\r\n\\\"]|\\[^\t\n])+
@@ -187,7 +188,8 @@ DEFVAR			[a-z_]+
 
     \"			{
 			    LEXTRACE("ENDSTR ");
-			    BEGIN prev_state;
+			    /* A quoted include path is always a WORD. */
+			    BEGIN (prev_state == GOTINC ? INITIAL : prev_state);
 
 			    if (sudoerslval.string == NULL) {
 				sudoers_errstr = N_("empty string");
@@ -256,7 +258,7 @@ DEFVAR			[a-z_]+
 			    sawspace = false;
 			}
 
-    [#:\,=\r\n]		{
+    [#:\,=\r\n]|\r\n	{
 			    BEGIN INITIAL;
 			    sudoersless(0);
 			    yy_set_bol(0);
@@ -423,7 +425,7 @@ DEFVAR			[a-z_]+
 			    return INCLUDEDIR;
 			}
 
-<INITIAL>^[[:blank:]]*Defaults([:@>\!][[:blank:]]*\!*\"?({ID}|{WORD}))? {
+<INITIAL>^[[:blank:]]*Defaults([:@>\!][[:blank:]]*\!*\"?({ID}|{WORD}|{IPV6ADDR}))? {
 			    char deftype;
 			    size_t n;
 
@@ -710,28 +712,28 @@ ALL {
 			    return COMMAND;
 			}
 
-sha224			{
+sha224/{DIGESTSEP}	{
 			    digest_type = SUDO_DIGEST_SHA224;
 			    BEGIN WANTDIGEST;
 			    LEXTRACE("SHA224_TOK ");
 			    return SHA224_TOK;
 			}
 
-sha256			{
+sha256/{DIGESTSEP}	{
 			    digest_type = SUDO_DIGEST_SHA256;
 			    BEGIN WANTDIGEST;
 			    LEXTRACE("SHA256_TOK ");
 			    return SHA256_TOK;
 			}
 
-sha384			{
+sha384/{DIGESTSEP}	{
 			    digest_type = SUDO_DIGEST_SHA384;
 			    BEGIN WANTDIGEST;
 			    LEXTRACE("SHA384_TOK ");
 			    return SHA384_TOK;
 			}
 
-sha512			{
+sha512/{DIGESTSEP}	{
 			    digest_type = SUDO_DIGEST_SHA512;
 			    BEGIN WANTDIGEST;
 			    LEXTRACE("SHA512_TOK ");
@@ -810,7 +812,7 @@ sudoedit		{
     \"			{
 			    LEXTRACE("BEGINSTR ");
 			    sudoerslval.string = NULL;
-			    prev_state = INITIAL;
+			    prev_state = GOTINC;
 			    BEGIN INSTR;
 			}
 }
@@ -876,7 +878,7 @@ sudoedit		{
 			    continued = true;
 			}			/* throw away EOL after \ */
 
-<INITIAL,STARTDEFS,INDEFS>#(-[^\r\n0-9].*|[^\r\n0-9-].*)?(\r\n|\n)?	{
+<INITIAL,STARTDEFS,INDEFS>#(-([^\r\n0-9].*)?|[^\r\n0-9-].*)?(\r\n|\n)?	{
 			    if (sudoerstext[sudoersleng - 1] == '\n') {
 				/* comment ending in a newline */
 				BEGIN INITIAL;

@@ -969,7 +969,6 @@ Runas_Group_List ::= Runas_Group |
 
 Runas_Group ::= '!'* group name |
                 '!'* #group-ID |
-                '!'* +netgroup |
                 '!'* Runas_Alias |
                 '!'* ALL
 .RE
@@ -2683,6 +2682,12 @@ and
 Attempting to define an
 \fIalias\fR
 with the same name as one of the options will result in a syntax error.
+.PP
+The name
+\fBsudoedit\fR
+is always treated as a command.
+To use it as the name of a user, group or host, it must be enclosed in
+double quotes.
 .PP
 An exclamation point
 (\(oq\&!\(cq)
