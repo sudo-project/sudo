@@ -39,6 +39,11 @@ timeout = 0
 # Defaults to true.
 #tls_verify = true
 
+# If true, client certificates being validated by the server must have a
+# matching host name or IP address in the Subject Alternative Name (SAN).
+# Defaults to true.  Only has an effect when tls_checkpeer is also true.
+#tls_checkhost = true
+
 # If true, client certificates will be validated by the server;
 # clients without a valid certificate will be unable to connect.
 # By default, client certs are not checked.
@@ -57,10 +62,9 @@ timeout = 0
 #tls_key = /etc/ssl/sudo/private/logsrvd_key.pem
 
 # TLS cipher list (see "CIPHER LIST FORMAT" in the openssl-ciphers manual).
-# NOTE that this setting is only effective if the negotiated protocol
-# is TLS version 1.2.
-# The default cipher list is HIGH:!aNULL.
-#tls_ciphers_v12 = HIGH:!aNULL
+# This setting is only effective if the negotiated protocol is TLS version
+# 1.2.  The default cipher list is HIGH:!aNULL:!kRSA.
+#tls_ciphers_v12 = HIGH:!aNULL:!kRSA
 
 # TLS cipher list if the negotiated protocol is TLS version 1.3.
 # The default cipher list is TLS_AES_256_GCM_SHA384.
@@ -129,10 +133,9 @@ timeout = 0
 #tls_key = /etc/ssl/sudo/private/logsrvd_key.pem
 
 # TLS cipher list (see "CIPHER LIST FORMAT" in the openssl-ciphers manual).
-# NOTE that this setting is only effective if the negotiated protocol
-# is TLS version 1.2.
-# The default is to use the value in the [server] section.
-#tls_ciphers_v12 = HIGH:!aNULL
+# this setting is only effective if the negotiated protocol is TLS version
+# 1.2.  The default is to use the value in the [server] section.
+#tls_ciphers_v12 = HIGH:!aNULL:!kRSA
 
 # TLS cipher list if the negotiated protocol is TLS version 1.3.
 # The default is to use the value in the [server] section.
@@ -148,7 +151,7 @@ timeout = 0
 iolog_dir = /var/log/sudo-io/%{hostname}/%{user}
 
 # The path name, relative to iolog_dir, in which to store I/O logs.
-# Note that iolog_file may contain directory components.
+# It is possible for iolog_file to contain directory components.
 iolog_file = %{seq}
 
 # If set, I/O logs will be compressed using zlib.  Enabling compression can
@@ -179,9 +182,10 @@ iolog_user = sudo
 # specified by iolog_mode.
 iolog_mode = 0640
 
-# If disabled, sudo_logsrvd will attempt to avoid logging plaintext
+# By default, sudo_logsrvd will attempt to avoid logging plaintext
 # password in the terminal input using passprompt_regex.
-#log_passwords = true
+# If log_passwords is enabled, these checks are not performed.
+#log_passwords = false
 
 # The maximum sequence number that will be substituted for the "%{seq}"
 # escape in the I/O log file.  While the value substituted for "%{seq}"
@@ -207,7 +211,7 @@ log_type = logfile
 log_exit = false
 
 # Event log format.
-# Supported log formats are "sudo" and "json"
+# Supported log formats are "sudo", "json", "json_compact" and "json_pretty".
 # Defaults to sudo
 log_format = json
 
