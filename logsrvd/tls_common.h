@@ -48,7 +48,7 @@ bool tls_client_setup(int sock, const char *ca_bundle_file, const char *cert_fil
 bool tls_ctx_client_setup(SSL_CTX *ssl_ctx, int sock, struct tls_client_closure *closure);
 
 /* tls_init.c */
-SSL_CTX *init_tls_context(const char *ca_bundle_file, const char *cert_file, const char *key_file, const char *dhparam_file, const char *ciphers_v12, const char *ciphers_v13, bool verify_cert);
+SSL_CTX *init_tls_context(const char *ca_bundle_file, const char *crl_file, const char *cert_file, const char *key_file, const char *dhparam_file, const char *ciphers_v12, const char *ciphers_v13, bool verify_cert);
 
 #endif /* HAVE_OPENSSL */
 

@@ -254,6 +254,24 @@ but should include the following:
 .Pp
 The default cipher suite is
 .Dq TLS_AES_256_GCM_SHA384 .
+.It tls_crl = path
+The path to a file of certificate revocation lists, in PEM format.
+If set, clients with a revoked certificate will be unable to connect.
+.Pp
+The file must contain a current list for each certificate authority in
+the client's certificate chain.
+Clients will also be unable to connect if there is no such list or if
+the list has expired.
+.Nm sudo_logsrvd
+only reads the file at startup time and when it receives
+.Dv SIGHUP .
+.Pp
+The
+.Em tls_crl
+setting only has an effect when
+.Em tls_checkpeer
+is also enabled.
+By default, revocation is not checked.
 .It tls_dhparams = path
 The path to a file containing custom Diffie-Hellman parameters in PEM format.
 This file can be created with the following command:
@@ -423,6 +441,12 @@ Supported cipher suites depend on the version of OpenSSL used,
 see the
 .Sx server
 section for more information.
+The default is to use the value specified in the
+.Sx server
+section.
+.It tls_crl = path
+The path to a file of certificate revocation lists, in PEM format.
+If set, connections to a relay with a revoked certificate will fail.
 The default is to use the value specified in the
 .Sx server
 section.
@@ -887,6 +911,12 @@ Sudo log server configuration file
 # instead of the system's default certificate authority database.
 #tls_cacert = /etc/ssl/sudo/cacert.pem
 
+# Path to a file of certificate revocation lists in PEM format.  Clients
+# with a revoked certificate will be unable to connect.  By default,
+# revocation is not checked.  Only has an effect when tls_checkpeer is
+# also true.
+#tls_crl = /etc/ssl/sudo/crl.pem
+
 # Path to the server's certificate file in PEM format.
 # Required for TLS connections.
 #tls_cert = /etc/ssl/sudo/certs/logsrvd_cert.pem
@@ -957,6 +987,10 @@ Sudo log server configuration file
 # instead of the system's default certificate authority database.
 # The default is to use the value in the [server] section.
 #tls_cacert = /etc/ssl/sudo/cacert.pem
+
+# Path to a file of certificate revocation lists in PEM format.
+# The default is to use the value in the [server] section.
+#tls_crl = /etc/ssl/sudo/crl.pem
 
 # Path to the server's certificate file in PEM format.
 # The default is to use the certificate in the [server] section.

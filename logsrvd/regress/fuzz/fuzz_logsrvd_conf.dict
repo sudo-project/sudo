@@ -6,6 +6,7 @@
 "tls_verify"
 "tls_checkpeer"
 "tls_cacert"
+"tls_crl"
 "tls_cert"
 "tls_key"
 "tls_ciphers_v12"
