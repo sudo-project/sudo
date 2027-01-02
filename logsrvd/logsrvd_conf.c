@@ -109,6 +109,7 @@ static struct logsrvd_config {
 	char *tls_key_path;
 	char *tls_cert_path;
 	char *tls_cacert_path;
+	char *tls_crl_path;
 	char *tls_dhparams_path;
 	char *tls_ciphers_v12;
 	char *tls_ciphers_v13;
@@ -130,6 +131,7 @@ static struct logsrvd_config {
 	char *tls_key_path;
 	char *tls_cert_path;
 	char *tls_cacert_path;
+	char *tls_crl_path;
 	char *tls_dhparams_path;
 	char *tls_ciphers_v12;
 	char *tls_ciphers_v13;
@@ -718,6 +720,20 @@ cb_tls_cacert(struct logsrvd_config *config, const char *path, size_t offset)
 }
 
 static bool
+cb_tls_crl(struct logsrvd_config *config, const char *path, size_t offset)
+{
+    char **p = (char **)((char *)config + offset);
+    debug_decl(cb_tls_crl, SUDO_DEBUG_UTIL);
+
+    free(*p);
+    if ((*p = strdup(path)) == NULL) {
+	sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
+        debug_return_bool(false);
+    }
+    debug_return_bool(true);
+}
+
+static bool
 cb_tls_cert(struct logsrvd_config *config, const char *path, size_t offset)
 {
     char **p = (char **)((char *)config + offset);
@@ -1134,6 +1150,7 @@ static struct logsrvd_config_entry server_conf_entries[] = {
 #if defined(HAVE_OPENSSL)
     { "tls_key", cb_tls_key, offsetof(struct logsrvd_config, server.tls_key_path) },
     { "tls_cacert", cb_tls_cacert, offsetof(struct logsrvd_config, server.tls_cacert_path) },
+    { "tls_crl", cb_tls_crl, offsetof(struct logsrvd_config, server.tls_crl_path) },
     { "tls_cert", cb_tls_cert, offsetof(struct logsrvd_config, server.tls_cert_path) },
     { "tls_dhparams", cb_tls_dhparams, offsetof(struct logsrvd_config, server.tls_dhparams_path) },
     { "tls_ciphers_v12", cb_tls_ciphers12, offsetof(struct logsrvd_config, server.tls_ciphers_v12) },
@@ -1156,6 +1173,7 @@ static struct logsrvd_config_entry relay_conf_entries[] = {
 #if defined(HAVE_OPENSSL)
     { "tls_key", cb_tls_key, offsetof(struct logsrvd_config, relay.tls_key_path) },
     { "tls_cacert", cb_tls_cacert, offsetof(struct logsrvd_config, relay.tls_cacert_path) },
+    { "tls_crl", cb_tls_crl, offsetof(struct logsrvd_config, relay.tls_crl_path) },
     { "tls_cert", cb_tls_cert, offsetof(struct logsrvd_config, relay.tls_cert_path) },
     { "tls_dhparams", cb_tls_dhparams, offsetof(struct logsrvd_config, relay.tls_dhparams_path) },
     { "tls_ciphers_v12", cb_tls_ciphers12, offsetof(struct logsrvd_config, relay.tls_ciphers_v12) },
@@ -1580,6 +1598,7 @@ logsrvd_conf_free(struct logsrvd_config *config)
     free(config->server.tls_key_path);
     free(config->server.tls_cert_path);
     free(config->server.tls_cacert_path);
+    free(config->server.tls_crl_path);
     free(config->server.tls_dhparams_path);
     free(config->server.tls_ciphers_v12);
     free(config->server.tls_ciphers_v13);
@@ -1595,6 +1614,7 @@ logsrvd_conf_free(struct logsrvd_config *config)
     free(config->relay.tls_key_path);
     free(config->relay.tls_cert_path);
     free(config->relay.tls_cacert_path);
+    free(config->relay.tls_crl_path);
     free(config->relay.tls_dhparams_path);
     free(config->relay.tls_ciphers_v12);
     free(config->relay.tls_ciphers_v13);
@@ -1794,8 +1814,9 @@ logsrvd_conf_apply(struct logsrvd_config *config)
 	    continue;
         /* Create a TLS context for the server. */
 	config->server.ssl_ctx = init_tls_context(
-	    config->server.tls_cacert_path, config->server.tls_cert_path,
-	    config->server.tls_key_path, config->server.tls_dhparams_path,
+	    config->server.tls_cacert_path, config->server.tls_crl_path,
+	    config->server.tls_cert_path, config->server.tls_key_path,
+	    config->server.tls_dhparams_path,
 	    config->server.tls_ciphers_v12, config->server.tls_ciphers_v13,
 	    config->server.tls_verify);
 	if (config->server.ssl_ctx == NULL) {
@@ -1812,6 +1833,7 @@ logsrvd_conf_apply(struct logsrvd_config *config)
 	/* Create a TLS context for the relay. */
 	config->relay.ssl_ctx = init_tls_context(
 	    TLS_RELAY_STR(config, tls_cacert_path),
+	    TLS_RELAY_STR(config, tls_crl_path),
 	    TLS_RELAY_STR(config, tls_cert_path),
 	    TLS_RELAY_STR(config, tls_key_path),
 	    TLS_RELAY_STR(config, tls_dhparams_path),

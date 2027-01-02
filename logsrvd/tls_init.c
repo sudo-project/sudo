@@ -254,10 +254,41 @@ set_dhparams(SSL_CTX *ctx, const char *dhparam_file)
     debug_return_bool(ret);
 }
 
+/*
+ * Load the certificate revocation lists from the specified file and
+ * check the certificates of the peer against them.
+ * Returns true on success, else false.
+ */
+static bool
+set_crl(SSL_CTX *ctx, const char *crl_file)
+{
+#if !defined(HAVE_WOLFSSL) || defined(HAVE_CRL)
+    X509_STORE *store = SSL_CTX_get_cert_store(ctx);
+    X509_LOOKUP *lookup;
+    const char *errstr;
+    debug_decl(set_crl, SUDO_DEBUG_UTIL);
+
+    lookup = X509_STORE_add_lookup(store, X509_LOOKUP_file());
+    if (lookup == NULL ||
+	    X509_load_crl_file(lookup, crl_file, X509_FILETYPE_PEM) <= 0 ||
+	    !X509_STORE_set_flags(store,
+	    X509_V_FLAG_CRL_CHECK|X509_V_FLAG_CRL_CHECK_ALL)) {
+	errstr = ERR_reason_error_string(ERR_get_error());
+	sudo_warnx(U_("%s: %s"), crl_file, errstr ? errstr : strerror(errno));
+	debug_return_bool(false);
+    }
+
+    debug_return_bool(true);
+#else
+    sudo_warnx(U_("%s: %s"), crl_file, strerror(ENOTSUP));
+    return false;
+#endif /* !HAVE_WOLFSSL || HAVE_CRL */
+}
+
 SSL_CTX *
-init_tls_context(const char *ca_bundle_file, const char *cert_file,
-    const char *key_file, const char *dhparam_file, const char *ciphers_v12,
-    const char *ciphers_v13, bool verify_cert)
+init_tls_context(const char *ca_bundle_file, const char *crl_file,
+    const char *cert_file, const char *key_file, const char *dhparam_file,
+    const char *ciphers_v12, const char *ciphers_v13, bool verify_cert)
 {
     SSL_CTX *ctx = NULL;
     const char *errstr;
@@ -345,6 +376,12 @@ init_tls_context(const char *ca_bundle_file, const char *cert_file,
 	    sudo_debug_printf(SUDO_DEBUG_INFO|SUDO_DEBUG_LINENO,
 		"skipping local cert check");
 	}
+    }
+
+    /* Set after the check above, it is only for the certificates of peers. */
+    if (crl_file != NULL) {
+	if (!set_crl(ctx, crl_file))
+	    goto bad;
     }
 
     /* Initialize TLS 1.2 1.3 ciphersuites. */

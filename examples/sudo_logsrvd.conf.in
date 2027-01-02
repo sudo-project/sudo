@@ -53,6 +53,12 @@
 # instead of the system's default certificate authority database.
 #tls_cacert = /etc/ssl/sudo/cacert.pem
 
+# Path to a file of certificate revocation lists in PEM format.  Clients
+# with a revoked certificate will be unable to connect.  By default,
+# revocation is not checked.  Only has an effect when tls_checkpeer is
+# also true.
+#tls_crl = /etc/ssl/sudo/crl.pem
+
 # Path to the server's certificate file in PEM format.
 # Required for TLS connections.
 #tls_cert = /etc/ssl/sudo/certs/logsrvd_cert.pem
@@ -123,6 +129,10 @@
 # instead of the system's default certificate authority database.
 # The default is to use the value in the [server] section.
 #tls_cacert = /etc/ssl/sudo/cacert.pem
+
+# Path to a file of certificate revocation lists in PEM format.
+# The default is to use the value in the [server] section.
+#tls_crl = /etc/ssl/sudo/crl.pem
 
 # Path to the server's certificate file in PEM format.
 # The default is to use the certificate in the [server] section.
