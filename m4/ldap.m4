@@ -12,6 +12,7 @@ AC_DEFUN([SUDO_CHECK_LDAP], [
 	    with_ldap=yes
 	fi
 	SUDOERS_OBJS="${SUDOERS_OBJS} ldap.lo ldap_conf.lo ldap_innetgr.lo"
+	SUDOERS_TEST_PROGS="${SUDOERS_TEST_PROGS}${SUDOERS_TEST_PROGS+ }check_ldap_conf"
 	case "$SUDOERS_OBJS" in
 	    *ldap_util.lo*) ;;
 	    *) SUDOERS_OBJS="${SUDOERS_OBJS} ldap_util.lo";;

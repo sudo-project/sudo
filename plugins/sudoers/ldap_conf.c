@@ -331,7 +331,7 @@ sudo_ldap_decode_secret(const char *secret)
 	} else {
 	    len = sudo_base64_decode(secret, result, reslen);
 	    if (len == (size_t)-1) {
-		free(result);
+		freezero(result, reslen + 1);
 		result = NULL;
 	    } else {
 		result[len] = '\0';
@@ -345,19 +345,22 @@ static void
 sudo_ldap_read_secret(const char *path)
 {
     FILE *fp;
-    char *line = NULL;
+    char iobuf[BUFSIZ], *line = NULL;
     size_t linesize = 0;
     ssize_t len;
     debug_decl(sudo_ldap_read_secret, SUDOERS_DEBUG_LDAP);
 
     if ((fp = fopen(path, "r")) != NULL) {
+	/* Use our own stdio buffer so the secret in it can be cleared. */
+	(void)setvbuf(fp, iobuf, _IOFBF, sizeof(iobuf));
 	len = getdelim(&line, &linesize, '\n', fp);
 	if (len != -1) {
 	    /* trim newline */
 	    while (len > 0 && line[len - 1] == '\n')
 		line[--len] = '\0';
 	    /* copy to bindpw and binddn */
-	    free(ldap_conf.bindpw);
+	    if (ldap_conf.bindpw != NULL)
+		freezero(ldap_conf.bindpw, strlen(ldap_conf.bindpw));
 	    ldap_conf.bindpw = sudo_ldap_decode_secret(line);
 	    if (ldap_conf.bindpw == NULL) {
 		/* not base64 encoded, use directly */
@@ -369,8 +372,31 @@ sudo_ldap_read_secret(const char *path)
 	    ldap_conf.rootbinddn = NULL;
 	}
 	fclose(fp);
-	free(line);
+	explicit_bzero(iobuf, sizeof(iobuf));
+	if (line != NULL)
+	    freezero(line, linesize);
     }
+    debug_return;
+}
+
+/*
+ * Clear and free the passwords in ldap_conf once they are no longer needed.
+ * They are set again the next time sudo_ldap_read_config() is called.
+ */
+void
+sudo_ldap_conf_clear_secrets(void)
+{
+    debug_decl(sudo_ldap_conf_clear_secrets, SUDOERS_DEBUG_LDAP);
+
+    if (ldap_conf.bindpw != NULL) {
+	freezero(ldap_conf.bindpw, strlen(ldap_conf.bindpw));
+	ldap_conf.bindpw = NULL;
+    }
+    if (ldap_conf.tls_keypw != NULL) {
+	freezero(ldap_conf.tls_keypw, strlen(ldap_conf.tls_keypw));
+	ldap_conf.tls_keypw = NULL;
+    }
+
     debug_return;
 }
 
@@ -429,14 +455,17 @@ sudo_ldap_parse_keyword(const struct sudoers_context *ctx, const char *keyword,
 		break;
 	    case CONF_STR:
 		{
-		    char *cp = NULL;
+		    char **strp = cur->valp;
 
-		    free(*(char **)(cur->valp));
-		    if (*value && (cp = strdup(value)) == NULL) {
+		    /* The old value may be a password, clear it. */
+		    if (*strp != NULL) {
+			freezero(*strp, strlen(*strp));
+			*strp = NULL;
+		    }
+		    if (*value && (*strp = strdup(value)) == NULL) {
 			sudo_warnx(U_("%s: %s"), __func__, U_("unable to allocate memory"));
 			debug_return_bool(false);
 		    }
-		    *(char **)(cur->valp) = cp;
 		    break;
 		}
 	    case CONF_LIST_STR:
@@ -532,7 +561,7 @@ sudo_check_krb5_ccname(const char *ccname)
 bool
 sudo_ldap_read_config(const struct sudoers_context *ctx)
 {
-    char *cp, *keyword, *value, *line = NULL;
+    char iobuf[BUFSIZ], *cp, *keyword, *value, *line = NULL;
     struct ldap_config_str *conf_str;
     size_t linesize = 0;
     FILE *fp;
@@ -564,6 +593,9 @@ sudo_ldap_read_config(const struct sudoers_context *ctx)
     if ((fp = fopen(ctx->settings.ldap_conf, "r")) == NULL)
 	debug_return_bool(false);
 
+    /* Use our own stdio buffer so any password in it can be cleared. */
+    (void)setvbuf(fp, iobuf, _IOFBF, sizeof(iobuf));
+
     while (sudo_parseln(&line, &linesize, NULL, fp, PARSELN_COMM_BOL|PARSELN_CONT_IGN) != -1) {
 	if (*line == '\0')
 	    continue;		/* skip empty line */
@@ -583,9 +615,13 @@ sudo_ldap_read_config(const struct sudoers_context *ctx)
 	/* Look up keyword in config tables */
 	if (!sudo_ldap_parse_keyword(ctx, keyword, value, ldap_conf_global))
 	    sudo_ldap_parse_keyword(ctx, keyword, value, ldap_conf_conn);
+
+	/* The line may hold a password and can be reallocated when reused. */
+	explicit_bzero(line, linesize);
     }
     free(line);
     fclose(fp);
+    explicit_bzero(iobuf, sizeof(iobuf));
 
     if (!ldap_conf.host) {
 	ldap_conf.host = strdup("localhost");
@@ -787,7 +823,7 @@ sudo_ldap_read_config(const struct sudoers_context *ctx)
     } else if (ldap_conf.bindpw) {
 	cp = sudo_ldap_decode_secret(ldap_conf.bindpw);
 	if (cp != NULL) {
-	    free(ldap_conf.bindpw);
+	    freezero(ldap_conf.bindpw, strlen(ldap_conf.bindpw));
 	    ldap_conf.bindpw = cp;
 	}
     }
@@ -795,7 +831,7 @@ sudo_ldap_read_config(const struct sudoers_context *ctx)
     if (ldap_conf.tls_keypw) {
 	cp = sudo_ldap_decode_secret(ldap_conf.tls_keypw);
 	if (cp != NULL) {
-	    free(ldap_conf.tls_keypw);
+	    freezero(ldap_conf.tls_keypw, strlen(ldap_conf.tls_keypw));
 	    ldap_conf.tls_keypw = cp;
 	}
     }
