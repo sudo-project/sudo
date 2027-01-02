@@ -112,7 +112,9 @@ sudo_parseln_v2(char **bufp, size_t *bufsizep, unsigned int *lineno, FILE *fp, i
 	memcpy(*bufp + total, cp, (size_t)(len + 1));
 	total += len;
     } while (continued);
-    free(line);
+    /* The line may contain a password, e.g. when parsing ldap.conf. */
+    if (line != NULL)
+	freezero(line, linesize);
     if (len == -1 && total == 0)
 	debug_return_ssize_t(-1);
     debug_return_ssize_t(total);

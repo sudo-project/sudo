@@ -1679,6 +1679,9 @@ sudo_ldap_open(struct sudoers_context *ctx, struct sudo_nss *nss)
     nss->handle = handle;
 
 done:
+    /* Passwords are not needed after the bind, a reopen reads them again. */
+    sudo_ldap_conf_clear_secrets();
+
     debug_return_int(rc == LDAP_SUCCESS ? 0 : -1);
 }
 

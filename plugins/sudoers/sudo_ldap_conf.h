@@ -96,5 +96,6 @@ const char *sudo_krb5_ccname_path(const char *old_ccname);
 bool sudo_ldap_read_config(const struct sudoers_context *ctx);
 int sudo_ldap_set_options_global(void);
 int sudo_ldap_set_options_conn(LDAP *ld);
+void sudo_ldap_conf_clear_secrets(void);
 
 #endif /* SUDOERS_LDAP_CONF_H */

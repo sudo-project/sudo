@@ -247,6 +247,8 @@ CHECK_IOLOG_PLUGIN_OBJS = check_iolog_plugin.o iolog.lo log_client.lo \
 			  locale.lo pwutil.lo pwutil_impl.lo redblack.lo \
 			  strlist.lo sudoers_debug.lo unesc_str.lo
 
+CHECK_LDAP_CONF_OBJS = check_ldap_conf.o ldap_conf.lo sudoers_debug.lo
+
 CHECK_RATIONALIZE_OBJS = check_rationalize.lo rationalize.lo sudoers_debug.lo
 
 CHECK_SYMBOLS_OBJS = check_symbols.o
@@ -395,6 +397,9 @@ check_gentime: $(CHECK_GENTIME_OBJS) $(LIBUTIL)
 
 check_iolog_plugin: $(CHECK_IOLOG_PLUGIN_OBJS) $(LIBUTIL) $(LIBIOLOG) $(LIBLOGSRV)
 	$(LIBTOOL) $(LTFLAGS) --mode=link $(CC) -o $@ $(CHECK_IOLOG_PLUGIN_OBJS) $(LDFLAGS) $(ASAN_LDFLAGS) $(PIE_LDFLAGS) $(HARDENING_LDFLAGS) $(LIBIOLOG) $(LIBLOGSRV) @LIBTLS@
+
+check_ldap_conf: $(CHECK_LDAP_CONF_OBJS) $(LIBUTIL)
+	$(LIBTOOL) $(LTFLAGS) --mode=link $(CC) -o $@ $(CHECK_LDAP_CONF_OBJS) $(LDFLAGS) $(ASAN_LDFLAGS) $(PIE_LDFLAGS) $(HARDENING_LDFLAGS) @SUDOERS_LDFLAGS@ $(LIBS) @SUDOERS_LIBS@
 
 check_rationalize: $(CHECK_RATIONALIZE_OBJS) $(LIBUTIL)
 	$(LIBTOOL) $(LTFLAGS) --mode=link $(CC) -o $@ $(CHECK_RATIONALIZE_OBJS) $(LDFLAGS) $(ASAN_LDFLAGS) $(PIE_LDFLAGS) $(HARDENING_LDFLAGS) $(LIBS)
@@ -663,6 +668,9 @@ check: $(TEST_PROGS) visudo testsudoers cvtsudoers sudoreplay check-fuzzer
 	    ./check_gentime $(TEST_VERBOSE) || rval=`expr $$rval + $$?`; \
 	    mkdir -p regress/iolog_plugin; \
 	    ./check_iolog_plugin $(TEST_VERBOSE) regress/iolog_plugin/iolog || rval=`expr $$rval + $$?`; \
+	    if test -f check_ldap_conf; then \
+		./check_ldap_conf $(TEST_VERBOSE) || rval=`expr $$rval + $$?`; \
+	    fi; \
 	    ./check_rationalize $(TEST_VERBOSE) || rval=`expr $$rval + $$?`; \
 	    ./check_serialize_list $(TEST_VERBOSE) || rval=`expr $$rval + $$?`; \
 	    ./check_starttime $(TEST_VERBOSE) || rval=`expr $$rval + $$?`; \
@@ -1110,6 +1118,32 @@ check_iolog_plugin.i: $(srcdir)/regress/iolog_plugin/check_iolog_plugin.c \
 	$(CPP) $(CPPFLAGS) $(srcdir)/regress/iolog_plugin/check_iolog_plugin.c > $@
 check_iolog_plugin.plog: check_iolog_plugin.i
 	rm -f $@; pvs-studio --cfg $(PVS_CFG) --source-file $(srcdir)/regress/iolog_plugin/check_iolog_plugin.c --i-file check_iolog_plugin.i --output-file $@
+check_ldap_conf.o: $(srcdir)/regress/ldap/check_ldap_conf.c \
+                   $(devdir)/def_data.h $(incdir)/compat/stdbool.h \
+                   $(incdir)/sudo_compat.h $(incdir)/sudo_conf.h \
+                   $(incdir)/sudo_debug.h $(incdir)/sudo_eventlog.h \
+                   $(incdir)/sudo_fatal.h $(incdir)/sudo_gettext.h \
+                   $(incdir)/sudo_plugin.h $(incdir)/sudo_queue.h \
+                   $(incdir)/sudo_util.h $(srcdir)/defaults.h \
+                   $(srcdir)/logging.h $(srcdir)/parse.h \
+                   $(srcdir)/sudo_ldap_conf.h $(srcdir)/sudo_nss.h \
+                   $(srcdir)/sudoers.h $(srcdir)/sudoers_debug.h \
+                   $(top_builddir)/config.h $(top_builddir)/pathnames.h
+	$(CC) -c $(CPPFLAGS) $(CFLAGS) $(ASAN_CFLAGS) $(PIE_CFLAGS) $(HARDENING_CFLAGS) $(srcdir)/regress/ldap/check_ldap_conf.c
+check_ldap_conf.i: $(srcdir)/regress/ldap/check_ldap_conf.c \
+                   $(devdir)/def_data.h $(incdir)/compat/stdbool.h \
+                   $(incdir)/sudo_compat.h $(incdir)/sudo_conf.h \
+                   $(incdir)/sudo_debug.h $(incdir)/sudo_eventlog.h \
+                   $(incdir)/sudo_fatal.h $(incdir)/sudo_gettext.h \
+                   $(incdir)/sudo_plugin.h $(incdir)/sudo_queue.h \
+                   $(incdir)/sudo_util.h $(srcdir)/defaults.h \
+                   $(srcdir)/logging.h $(srcdir)/parse.h \
+                   $(srcdir)/sudo_ldap_conf.h $(srcdir)/sudo_nss.h \
+                   $(srcdir)/sudoers.h $(srcdir)/sudoers_debug.h \
+                   $(top_builddir)/config.h $(top_builddir)/pathnames.h
+	$(CPP) $(CPPFLAGS) $(srcdir)/regress/ldap/check_ldap_conf.c > $@
+check_ldap_conf.plog: check_ldap_conf.i
+	rm -f $@; pvs-studio --cfg $(PVS_CFG) --source-file $(srcdir)/regress/ldap/check_ldap_conf.c --i-file check_ldap_conf.i --output-file $@
 check_rationalize.lo: $(srcdir)/regress/rationalize/check_rationalize.c \
                       $(devdir)/def_data.h $(incdir)/compat/stdbool.h \
                       $(incdir)/sudo_compat.h $(incdir)/sudo_conf.h \
