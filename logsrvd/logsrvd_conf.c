@@ -1557,6 +1557,8 @@ logsrvd_conv_logfile(int num_msgs, const struct sudo_conv_message msgs[],
 	if (fwrite(msg, len, 1, logsrvd_config->server.log_stream) != 1)
 	    debug_return_int(-1);
     }
+    if (fflush(logsrvd_config->server.log_stream) != 0)
+	debug_return_int(-1);
 
     debug_return_int(0);
 }
